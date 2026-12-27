@@ -35,6 +35,14 @@
 </details>
 </div></header>
 <main id="main">
+<aside class="wrap challenge-banner" aria-label="RAWDet-7 Challenge">
+<a class="open-ribbon" href="#challenge">Challenge Now Open!</a>
+<div>
+<a href="team-registration.html" aria-label="Register a team">Register<span> a team</span></a>
+<a href="team-registration.html?mode=login">Submit predictions</a>
+<a href="#rules" aria-label="Rules of the Challenge">Rules<span> of the Challenge</span></a>
+</div>
+</aside>
 <div class="wrap poster">
 <div class="title">
 <p class="venue">CVPR 2027 Workshop</p>
@@ -142,6 +150,19 @@
 <figcaption id="caption"><span id="levels">Compare the sky at different bit depths.</span> This illustration reduces the number of display colors. The challenge reduces the bit depth of RAW samples before reconstructing color.</figcaption>
 </figure>
 </div>
+<details class="challenge-rules">
+<summary>Rules of the Challenge</summary>
+<ol id="rules">
+<li><strong>Register one team for all three bit depths.</strong> List every member and use the same team ID for all entries. The primary contact requests the test images with the email used for registration. Keep the images within your registered team.</li>
+<li><strong>Use the test images for inference only.</strong> Train and tune on public training and validation data. Declare any additional data and pretrained weights. Do not look for matching scenes or annotations, memorize answers or tune on the test set.</li>
+<li><strong>Run each bit depth independently.</strong> For example, generate 4-bit predictions using only the 4-bit test images. Never pass images, features, boxes, labels, confidence scores or other test information from one depth to another. <strong>Cross-depth information transfer results in disqualification.</strong></li>
+<li><strong>Prediction checks.</strong> Duplicate predictions or unusually similar bounding boxes, categories and confidence scores across depths may trigger organizer review. Similarity alone does not establish a violation. We may ask you to reproduce each run with only its assigned bit depth available.</li>
+<li><strong>Submit one prediction archive per entry.</strong> Include all 7,313 image IDs at each depth, even when there are no detections. Follow the <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/SUBMISSION.md">submission guide</a> to create <code>predictions.zip</code>. A registered team member must own the file on Google Drive. Keep access restricted and share only the ZIP with the organizer as a viewer.</li>
+<li><strong>Limit submissions to five per team in any rolling 30 days.</strong> Each receipt counts, including rejected files. Drafts and repeat attempts with the same ZIP checksum do not use another slot. Wait until your current entry is scored or rejected before submitting again or freezing an entry.</li>
+<li><strong>Keep each submission reproducible.</strong> Save the exact inference code, preprocessing and postprocessing, configurations and model checkpoints used at each depth. Keep the training code and logs, dataset and weight versions, software environment, random seeds and commands needed to reproduce the results. Retain the submitted ZIP and its checksum. Provide these materials privately to the organizers on request.</li>
+<li><strong>Freeze one scored entry</strong> on the <a href="team-registration.html?mode=login">team dashboard</a>. This permanently ends submissions. The development leaderboard shows your best score. Final ranking uses the frozen entry after reproducibility checks. Submit a four-page <a href="#abstracts">Challenge Extended Abstract</a> on OpenReview with your team ID and registered team name. Complete both steps by the <a href="#dates">challenge deadline</a>.</li>
+</ol>
+</details>
 <details id="leaderboard" open><summary>Development leaderboard</summary>
 <p id="board-status" role="status">The leaderboard shows the best score for each registered team.</p>
 <div class="data" tabindex="0" role="region" aria-label="Scrollable development results">
@@ -183,9 +204,6 @@
 <details><summary>What happens during evaluation?</summary>
 <p>We score detections for the same scenes at 4, 6 and 8 bits against private annotations. For each bit depth, use only images at that depth to generate predictions. We check for new entries every five minutes. Scoring may take several cycles. Select <strong>Refresh entries</strong> on your dashboard to see progress and your remaining submission allowance. The primary contact receives an email with the score, AP and gap at each depth, current team rank and remaining submissions.</p>
 <p>We publish your team ID, team name, method, training data and pretrained weights alongside the results. Member names, email addresses and affiliations remain private. We check the source code and training records of leading teams to verify reproducibility before announcing winners.</p></details>
-<details><summary>Which data can I use?</summary>
-<p>Use <a href="https://huggingface.co/datasets/shashankskagnihotri/RawDet-7">RAWDet-7</a> for training and validation. Declare any additional training data and pretrained weights.</p>
-<p>Do not train or tune on test scenes, search for matching images, store answers for particular scenes or substitute predictions from another bit depth.</p></details>
 <details id="history"><summary>Explore past RAWDet-7 results</summary>
 <p>These results come from public validation data. The sources are the original <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/tree/main/rawdet7/results">plotting data</a> and <a href="https://openreview.net/forum?id=UHTJrsYieo">Tables 2 and 4</a>. The published log + gamma experiments learned the exponent. The <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/BENCHMARKS.md">challenge transform</a> uses the same exponent (approximately 0.9436816) at every depth, calibrated only on public training data.</p>
 <p>The MM-Grounding-DINO CSV and Table 2 share 17 results. Select one source at a time to avoid counting them twice. An AP95 value of n/a means the source did not report it.</p>
@@ -218,8 +236,7 @@
 <dt>April 15</dt><dd>Camera-ready papers due</dd>
 </dl></div>
 <div><h3>RAWDet-7 Challenge</h3><dl class="dates">
-<dt>Open now</dt><dd><a href="team-registration.html">Team registration</a>, prediction submissions and the <a href="#leaderboard">development leaderboard</a></dd>
-<dt>January 15</dt><dd>Publication of the full challenge rules</dd>
+<dt>Open now</dt><dd><a href="team-registration.html">Team registration</a>, prediction submissions and the <a href="#leaderboard">development leaderboard</a>. See the <a href="#rules">Rules of the Challenge</a>.</dd>
 <dt>May 14</dt><dd>Challenge Extended Abstract deadline and final entry freeze</dd>
 <dt>May 21</dt><dd>Decisions and provisional results</dd>
 <dt>May 28</dt><dd>Reproducibility checks complete</dd>

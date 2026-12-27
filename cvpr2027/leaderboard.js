@@ -1,5 +1,13 @@
 (() => {
   const panel = document.querySelector('#leaderboard');
+  // Reloading a link from a result email can restore the page with its details closed.
+  function revealGuide() {
+    if (location.hash === '#rules' || location.hash === '#scoring') {
+      document.querySelector(location.hash).closest('details').open = true;
+    }
+  }
+  revealGuide();
+  window.addEventListener('hashchange', revealGuide);
   document.querySelector('nav a[href="#leaderboard"]')?.addEventListener('click', () => {
     panel.open = true;
   });

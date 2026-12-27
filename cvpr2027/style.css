@@ -47,6 +47,31 @@ nav a:hover{text-decoration:underline}
 .edition a{display:flex;align-items:center;min-height:44px;padding:0 .9em;color:var(--ink);text-decoration:none;border-radius:4px}
 .edition a[aria-current]{background:var(--cloud)}
 .edition a:is(:hover,:focus-visible){color:#ac311b;text-decoration:underline}
+.challenge-banner,.challenge-banner div{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+.challenge-banner{gap:.5em clamp(1.6em,4vw,3em);padding:.8em 0;border-bottom:1px solid var(--rule)}
+.challenge-banner div{gap:0 clamp(1em,3.2vw,2.4em)}
+.challenge-banner div a{line-height:44px;font-weight:780;white-space:nowrap}
+.open-ribbon{position:relative;isolation:isolate;display:grid;align-items:center;min-height:44px;padding:.32em 1.12em;color:white;text-align:center;text-decoration:none;font:clamp(1.45rem,3vw,2.05rem)/1.1 Lilita,Arial,sans-serif}
+.open-ribbon::before{content:"";position:absolute;inset:0;z-index:-1;background:#c51f2d;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+.open-ribbon:is(:hover,:focus-visible){color:white}
+.open-ribbon:is(:hover,:focus-visible)::before{background:#a01624}
+@keyframes open-challenge{50%{transform:scale(1.065)}}
+@media(prefers-reduced-motion:no-preference){
+ .open-ribbon{animation:open-challenge 2.2s ease-in-out 2}
+ .open-ribbon:is(:hover,:focus-visible){animation-play-state:paused}
+}
+@media(max-width:1100px){
+ .challenge-banner{gap:.2em 1.6em}
+ .challenge-banner div{font-size:.94em}
+}
+@media(max-width:540px){
+ .challenge-banner{padding:.75em 0 .25em}
+ .challenge-banner div a span{display:none}
+}
+@media(max-width:420px){
+ .challenge-banner div{font-size:clamp(.89rem,4.2vw,1.04rem);column-gap:3.5vw}
+ .open-ribbon{font-size:clamp(1.32rem,6.65vw,1.7rem)}
+}
 .poster{display:grid;grid-template-columns:42% 58%;align-items:center;padding:clamp(20px,2vw,32px) 0 clamp(24px,3vw,50px)}
 .title{position:relative;z-index:1}
 .scene{width:104%;height:auto;margin-left:0}
@@ -160,16 +185,20 @@ th,td{text-align:left;border-bottom:1px solid var(--rule);padding:.53em .75em}
 th{position:sticky;top:0;background:var(--ink);color:white}
 td:nth-child(3){font-weight:750}
 tr:hover td{background:#fff3cc}
-#leaderboard{margin-top:1.5em;border-block:1px solid var(--rule);scroll-margin-top:1em}
-#leaderboard summary{font-size:1.45em;line-height:1.2;letter-spacing:-.025em}
-#leaderboard summary::after{content:"Show";float:right;font-size:.62em;line-height:1.95;letter-spacing:0;color:var(--sea)}
-#leaderboard[open] summary::after{content:"Hide"}
+.challenge-rules{margin-top:1.5em;border-top:1px solid var(--rule)}
+#rules{max-width:76ch;padding-left:1.5em;margin:0 0 1.6em;scroll-margin-top:5em}
+#rules li+li{margin-top:.95em}
+#rules li::marker{font-weight:780;color:var(--sea)}
+#leaderboard{scroll-margin-top:1em}
+:is(#leaderboard,.challenge-rules) summary{font-size:1.45em;line-height:1.2;letter-spacing:-.025em}
+:is(#leaderboard,.challenge-rules) summary::after{content:"Show";float:right;font-size:.62em;line-height:1.95;letter-spacing:0;color:var(--sea)}
+:is(#leaderboard,.challenge-rules)[open] summary::after{content:"Hide"}
 #leaderboard p{max-width:89ch}
 #leaderboard .data{margin-bottom:1em}
 #leaderboard td:nth-child(2),#leaderboard td:nth-child(n+10){white-space:normal;min-width:16em;max-width:29em;overflow-wrap:anywhere}
 @media(max-width:525px){
- #leaderboard summary{font-size:1.15em}
- #leaderboard summary::after{font-size:.7em;line-height:1.75}
+ :is(#leaderboard,.challenge-rules) summary{font-size:1.15em}
+ :is(#leaderboard,.challenge-rules) summary::after{font-size:.7em;line-height:1.75}
 }
 /* Keep each OpenReview button below its corresponding link. */
 .paper-actions{display:grid;grid-template-columns:1fr 1.07fr;align-items:center;gap:.75em .65em;margin-top:1.55em}
