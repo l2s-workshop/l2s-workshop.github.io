@@ -1,5 +1,6 @@
 @font-face{font-family:Lilita;src:url(fonts/display.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Figtree;src:url(fonts/text.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:ScoreMath;src:url(fonts/score-math.woff2) format("woff2");font-display:swap}
 :root{--ink:#10383a;--sea:#006462;--cloud:#e5f7f6;--sun:#ffca3b;--rule:#a1c9c4}
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);font:1.16rem/1.53 Figtree,Arial,sans-serif}
@@ -84,7 +85,10 @@ summary{padding:.85em .1em;cursor:pointer;font-size:1.13em;font-weight:710}
 summary::marker{color:var(--sea)}
 details{border-bottom:1px solid var(--rule)}
 details p{max-width:74ch;margin:0 0 1em}
-.math{font-weight:740}
+#scoring{scroll-margin-top:4em}
+.rules math{font-family:ScoreMath,math;font-size:1.1em}
+.rules math[display="block"]{font-size:clamp(1.55rem,6.6vw,1.9rem)}
+.math{margin-block:1.25em}
 .status{margin-bottom:0}
 dl,dd{margin:0}
 .dates{display:grid;grid-template-columns:max-content auto;gap:.62em 1.7em}
@@ -133,7 +137,7 @@ footer .wrap>a{margin-left:auto;white-space:nowrap}
  .downloads{gap:.9em}
  figure{max-width:490px;margin:2.3em auto}
 }
-@media(max-width:400px){.math,.downloads{font-size:.9em}nav{column-gap:8px;font-size:.88rem}}
+@media(max-width:400px){.downloads{font-size:.9em}nav{column-gap:8px;font-size:.88rem}}
 
 @media(max-width:580px){
  nav{display:grid;grid-template-columns:repeat(3,max-content);justify-content:space-between}
