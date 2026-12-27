@@ -83,7 +83,7 @@
 <p class="review">Non-archival abstracts of 4 pages, single-blind review</p>
 <p><strong>Enter the <a href="#challenge">RAWDet-7 challenge</a> and explain your method.</strong> All teams tackle the same seven-class detection task at 4, 6 and 8 bits. What can your detector still recognize when a sensor records just 16 levels per sample?</p>
 <h4>Two submissions, one team</h4>
-<p>Upload your detector package to the challenge service and choose one scored entry for the final ranking. Submit a four-page extended abstract about that entry through OpenReview. Identify your team and authors.</p>
+<p>Enter the challenge and choose one scored entry for the final ranking. Submit a four-page extended abstract about that entry through OpenReview. Identify your team and authors.</p>
 <h4>What to include</h4>
 <ul>
 <li>Describe the model and preprocessing. What stays the same across depths, and what changes?</li>
@@ -105,8 +105,8 @@
 <h2>RAWDet-7 challenge</h2>
 <p class="lead">Can your detector still find the bus at four bits?</p>
 <p>Detect <strong>cars, trucks, trams, people, bicycles, motorcycles and buses</strong> across cameras and lighting conditions. The same scene can give a detector 256 levels per channel at 8 bits, 64 at 6 bits or just 16 at 4 bits.</p>
-<p>Each team submits <strong>three detectors in one ZIP</strong>, one for each bit depth. We run them on a private test set and compare each detector with a fixed sRGB reference. The 4-bit result carries the most weight in the combined score.</p>
-<p><strong>Registration and submissions are closed.</strong> You can <a href="team-registration.html">preview the team form</a> and start training now.</p>
+<p>Each entry covers <strong>all three bit depths</strong>. We compare your results with a fixed sRGB reference on the same scenes. The 4-bit result carries the most weight in the combined score.</p>
+<p><strong>Team registration is open.</strong> <a href="team-registration.html">Register a team</a> or <a href="team-registration.html?mode=login">sign in</a> to update your roster. Challenge submissions are still closed.</p>
 <div class="downloads"><a class="dataset" href="https://huggingface.co/datasets/shashankskagnihotri/RawDet-7">Get RAWDet-7</a><a href="https://github.com/shashankskagnihotri/l2s-rawdet7">Starter kit</a><a href="https://openreview.net/pdf?id=UHTJrsYieo">Dataset paper</a><a href="https://github.com/Mishalfatima/RawDet-7">Paper code</a></div>
 </div>
 <figure>
@@ -134,7 +134,7 @@
 </figure>
 </div>
 <details id="leaderboard" open><summary>Development leaderboard</summary>
-<p id="board-status" role="status">We plan to open evaluation on January 20, 2027. Each team’s best entry will appear here with its L2S score and results at all three bit depths.</p>
+<p id="board-status" role="status">Evaluation is being tested. Once submissions open, each team’s best entry will appear here with its L2S score and results at all three bit depths.</p>
 <div class="data" tabindex="0" role="region" aria-label="Scrollable development results">
 <table aria-label="Development leaderboard"><thead><tr><th>Place</th><th>Team</th><th>L2S</th><th>4-bit AP</th><th>6-bit AP</th><th>8-bit AP</th><th>4-bit gap</th><th>6-bit gap</th><th>8-bit gap</th><th>Method</th><th>Training data</th><th>Pretrained weights</th></tr></thead><tbody></tbody></table>
 </div>
@@ -145,18 +145,18 @@
 <ol class="steps">
 <li><div><h4>Train and validate locally</h4>
 <p>Train on <strong>24,864 RAW and sRGB pairs</strong>. Use the <strong>7,688 labeled validation pairs</strong> to compare models. Hugging Face calls this split <code>test</code>. The extracted files call it <code>val</code>. Both refer to public validation.</p>
-<p>Use the starter kit’s fixed log + gamma transform for all three depths. It quantizes sensor samples before combining the green channels. Check each exported model on validation images.</p></div></li>
-<li><div><h4>Register one team and submit all three models</h4>
-<p>When registration opens, list all members under one team ID. We’ll email a temporary password to the primary contact. Sign in with that email address and change the password. Once submissions open, use the dashboard to get a one-hour upload token.</p>
-<p>Package <code>4.onnx</code>, <code>6.onnx</code>, <code>8.onnx</code> and <code>metadata.json</code> together. Declare your method, training data, pretrained weights and compute. Follow the <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/SUBMISSION.md">submission guide</a> to upload the ZIP.</p></div></li>
+<p>Use the starter kit’s fixed log + gamma transform for all three depths. It quantizes sensor samples before combining the green channels. Check each detector on validation images.</p></div></li>
+<li><div><h4>Register one team for all three bit depths</h4>
+<p>The primary contact <a href="team-registration.html">creates an account</a> with an email address and password, verifies the email once, then adds the team name and members. You’ll get a permanent L2S team ID.</p>
+<p>Keep a record of your method, training data, pretrained weights and compute. We’ll post the submission format here before evaluation opens.</p></div></li>
 <li><div><h4>Choose your final entry and write it up</h4>
 <p>Each team can submit five times per calendar month (UTC−12), across all accounts. The development leaderboard shows your best score. Before the deadline, <strong>freeze one scored entry</strong>. This locks your choice and ends further uploads.</p>
 <p>Submit a <a href="#abstracts">four-page challenge abstract</a> on OpenReview. We will check the source code, training records and reproducibility of leading entries before announcing winners.</p></div></li>
 </ol>
 <h3>Evaluation and results</h3>
-<details><summary>What happens on the evaluation server?</summary>
-<p>The server accepts ONNX models and a metadata file. Leave predictions and executable scripts out of the ZIP. Each model runs offline in a separate environment. It receives only the normalized RGB pixel values at its assigned depth. It sees no filenames, labels or images from another depth. All three models face the same private scenes.</p>
-<p>We publish your team ID, team name, method, training data and pretrained weights alongside the results. Member names, email addresses and affiliations remain private. The ZIP and its unpacked contents must each fit within 3 GiB.</p></details>
+<details><summary>What happens during evaluation?</summary>
+<p>We score detections for the same scenes at 4, 6 and 8 bits against private annotations. The input for each detector must come from its assigned bit depth.</p>
+<p>We publish your team ID, team name, method, training data and pretrained weights alongside the results. Member names, email addresses and affiliations remain private.</p></details>
 <details><summary>Which data can I use?</summary>
 <p>Use <a href="https://huggingface.co/datasets/shashankskagnihotri/RawDet-7">RAWDet-7</a> for training and validation. The <a href="https://data.dws.informatik.uni-mannheim.de/machinelearning/RawDet-7/">Mannheim mirror</a> has the same files. Declare any additional training data and pretrained weights.</p>
 <p>Do not train or tune on test scenes, search for matching images, store answers for particular scenes or substitute predictions from another bit depth.</p></details>
@@ -197,7 +197,7 @@
 <dt>April 15</dt><dd>Camera-ready papers</dd>
 </dl></div>
 <div><h3>Challenge track</h3><dl class="dates">
-<dt>January 15</dt><dd>Registration and rules</dd>
+<dt>January 15</dt><dd>Challenge rules</dd>
 <dt>January 20</dt><dd>Development leaderboard opens</dd>
 <dt>May 14</dt><dd>Abstracts and final entry freeze</dd>
 <dt>May 21</dt><dd>Decisions and provisional results</dd>

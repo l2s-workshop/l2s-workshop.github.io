@@ -9,7 +9,7 @@ main.wrap {max-width:980px;padding-bottom:4em;overflow-wrap:anywhere}
 .team-heading .venue {margin:0 0 .64em}
 h2 {font-size:clamp(2.1rem,4vw,3rem);margin:.35em 0}
 h3 {font-size:1.35em;margin-top:1.3em}
-#registration-closed,#region-notice,.registration-spam-notice {
+#registration-closed,#region-notice {
     margin:0;padding:1em 1.15em;background:var(--cloud);border-left:6px solid var(--sea)
 }
 #registration-closed strong {margin-right:.16em}

@@ -6,9 +6,9 @@ import {
     setPersistence
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 import {
-    connectFunctionsEmulator,
-    getFunctions
-} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-functions.js";
+    connectFirestoreEmulator,
+    getFirestore
+} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 import {
     initializeAppCheck,
     ReCaptchaEnterpriseProvider
@@ -18,43 +18,20 @@ const { firebaseConfig, recaptchaEnterpriseSiteKey } = window.l2sRegistration;
 if (window.l2sRegistration.enabled !== true || firebaseConfig?.projectId !== "l2s-registration-2027") {
     throw new Error("Registration has not opened.");
 }
-const functionsRegion = "europe-west3";
-const isLocalDevelopment = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-
-// This is Firebase's official local App Check debug mechanism. Firebase prints a
-// generated debug token for local allow-listing; no token is committed here.
-if (isLocalDevelopment) {
-    self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
-}
 
 const app = initializeApp(firebaseConfig);
-
-// App Check is initialized before this module exports any callable Functions client.
-const appCheck = initializeAppCheck(app, {
+const local = ["localhost", "127.0.0.1"].includes(location.hostname);
+// Local development uses only the Auth and Firestore emulators.
+export const appCheck = local ? null : initializeAppCheck(app, {
     provider: new ReCaptchaEnterpriseProvider(recaptchaEnterpriseSiteKey),
     isTokenAutoRefreshEnabled: true
 });
-
-const auth = getAuth(app);
-const functions = getFunctions(app, isLocalDevelopment
-    ? functionsRegion : window.l2sRegistration.registrationEndpoint);
-
-if (isLocalDevelopment) {
+export const auth = getAuth(app);
+export const db = getFirestore(app);
+if (local) {
     connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
-    connectFunctionsEmulator(functions, "127.0.0.1", 5001);
+    connectFirestoreEmulator(db, "127.0.0.1", 8080);
 }
 
-// Firebase scopes its managed authentication state to the browser session.
-// Application code never writes passwords or team records to Web Storage.
-const authPersistenceReady = setPersistence(auth, browserSessionPersistence);
-
-export {
-    app,
-    appCheck,
-    auth,
-    authPersistenceReady,
-    firebaseConfig,
-    functions,
-    functionsRegion,
-    recaptchaEnterpriseSiteKey
-};
+// Firestore keeps the roster in memory. Firebase manages the login in this tab.
+export const authPersistenceReady = setPersistence(auth, browserSessionPersistence);

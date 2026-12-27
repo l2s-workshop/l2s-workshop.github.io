@@ -36,7 +36,6 @@
     }
 
     if ((!local && !production)
-        || (!local && !validEndpoint(config.registrationEndpoint))
         || (config.SUBMISSIONS_ENABLED && !validEndpoint(config.submissionSessionEndpoint))
         || fb?.projectId !== project || fb.messagingSenderId !== "953152005575"
         || fb.authDomain !== project + ".firebaseapp.com"
@@ -54,6 +53,10 @@
     loading.hidden = false;
     window.setTimeout(showStartupFailure, 15000);
 
+    if (local) {
+        import("./team-registration.js").catch(showStartupFailure);
+        return;
+    }
     // The recaptcha.net endpoint must load before Firebase App Check starts.
     const script = document.createElement("script");
     script.src = "https://www.recaptcha.net/recaptcha/enterprise.js?render=explicit";
