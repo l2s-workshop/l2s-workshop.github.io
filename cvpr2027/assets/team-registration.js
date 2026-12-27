@@ -108,6 +108,11 @@ const editMemberEditor = {
     announcement: elements.editMembersAnnouncement
 };
 
+// Keep only the validated roster in this tab while the primary contact verifies
+// their address. The password fields are never part of the draft.
+const DRAFT_KEY = "l2s2027.pendingRoster";
+let pendingRoster = null;
+
 let generation = 0;
 let working = false;
 let loading = true;
@@ -115,14 +120,17 @@ await authPersistenceReady;
 initializeMemberEditor(registrationMemberEditor);
 initializeMemberEditor(editMemberEditor);
 initializeTabs();
-byId("signup-form").addEventListener("submit", signup);
+byId("register-primary-email").addEventListener("input", syncPrimaryEmail);
 elements.loginForm.addEventListener("submit", login);
 elements.forgotPasswordButton.addEventListener("click", resetPassword);
 byId("resend-verification").addEventListener("click", () => verifyAddress(true));
 byId("check-verification").addEventListener("click", () => verifyAddress(false));
 byId("retry-account").addEventListener("click", () => loadAccount(auth.currentUser));
 document.querySelectorAll("[data-signout]").forEach(button => button.addEventListener("click", logout));
-elements.registrationForm.addEventListener("submit", submitTeam);
+elements.registrationForm.addEventListener("submit", event => {
+    if (auth.currentUser) submitTeam(event);
+    else signup(event);
+});
 elements.editTeamForm.addEventListener("submit", submitTeam);
 elements.editTeamButton.addEventListener("click", openEditForm);
 elements.cancelEditButton.addEventListener("click", closeEditForm);
@@ -145,6 +153,56 @@ function show(name) {
     byId("registration-closed").hidden = true;
     window.l2sTeamRegistrationSettled = true;
     updateControls();
+}
+
+function storeRoster(user, data) {
+    pendingRoster = data && { uid: user.uid, expires: Date.now() + 3600000, data };
+    try {
+        if (pendingRoster) sessionStorage.setItem(DRAFT_KEY, JSON.stringify(pendingRoster));
+        else sessionStorage.removeItem(DRAFT_KEY);
+    } catch (error) {
+        if (!["QuotaExceededError", "SecurityError"].includes(error.name)) throw error;
+        // The current page still holds the draft when the browser blocks storage.
+    }
+}
+
+function reviewRoster(user) {
+    let draft = pendingRoster;
+    if (!draft) {
+        try {
+            draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY));
+        } catch (error) {
+            if (!["SecurityError", "SyntaxError"].includes(error.name)) throw error;
+        }
+    }
+    const result = validateTeamInput(draft?.data);
+    if (draft?.uid !== user.uid || !(draft.expires > Date.now()) || !result.success
+        || result.data.members[0].email !== user.email || result.data.primaryContactEmail !== user.email) {
+        storeRoster(null, null);
+        return null;
+    }
+    return result.data;
+}
+
+function syncPrimaryEmail() {
+    byId("register-member-1-email").value = normalizeEmail(byId("register-primary-email").value);
+}
+
+function showTeamForm(user) {
+    const reviewing = Boolean(user);
+    const form = elements.registrationForm;
+    const draft = reviewing ? reviewRoster(user) : null;
+    (reviewing ? byId("review-form") : elements.registerPanel).append(form);
+    byId("signup-passwords").hidden = reviewing;
+    byId("signup-passwords").disabled = reviewing;
+    byId("registration-action").textContent = reviewing ? "Register team" : "Create account";
+    byId("register-primary-email").readOnly = reviewing;
+    byId("register-primary-email").value = user?.email || "";
+    byId("register-team-name").value = draft?.teamName || "";
+    form.querySelector('input[name="tracks"]').checked = Boolean(draft);
+    byId("submitter-is-member").checked = Boolean(draft);
+    resetMemberEditor(registrationMemberEditor, draft?.members || []);
+    syncPrimaryEmail();
 }
 
 function clearPrivateState() {
@@ -179,6 +237,8 @@ async function loadAccount(user) {
     const run = ++generation;
     clearPrivateState();
     if (!user) {
+        storeRoster(null, null);
+        showTeamForm(null);
         activateTab(new URLSearchParams(location.search).get("mode") === "login" ? "login" : "register");
         show("public-auth");
         return;
@@ -205,13 +265,13 @@ async function loadAccount(user) {
         const team = await readTeam(user);
         if (!isCurrentAuthContext(context)) return;
         if (team) {
+            storeRoster(null, null);
             currentTeam = team;
             renderTeam(team);
             elements.dashboardView.hidden = false;
             show("dashboard-panel");
         } else {
-            byId("register-primary-email").value = user.email;
-            resetMemberEditor(registrationMemberEditor, [{ email: user.email }]);
+            showTeamForm(user);
             show("registration-panel");
         }
     } catch (error) {
@@ -287,13 +347,24 @@ function checkPassword(password, confirmation, status) {
 
 function signup(event) {
     event.preventDefault();
-    const email = normalizeEmail(byId("signup-email").value);
+    const form = elements.registrationForm;
+    const status = elements.registrationStatus;
+    clearFieldErrors(form);
+    syncPrimaryEmail();
+    const validation = validateTeamInput(readTeamForm(form, true), { requireSubmitterConfirmation: true });
+    if (!validation.success) {
+        showFieldErrors(form, validation.errors);
+        setStatus(status, "Check the highlighted fields.", "error");
+        return;
+    }
+    const email = validation.data.primaryContactEmail;
     const password = byId("signup-password").value;
-    const status = byId("signup-status");
-    if (!isValidEmail(email)) return setStatus(status, "Enter a valid primary email address.", "error");
     if (!checkPassword(password, byId("signup-confirm").value, status)) return;
     action(status, "Creating your account…", async () => {
         const { user } = await createUserWithEmailAndPassword(auth, email, password);
+        if (user !== auth.currentUser) return;
+        storeRoster(user, validation.data);
+        byId("verification-panel").scrollIntoView({ block: "start" });
         // Only a new signup or an explicit resend generates verification mail.
         const verification = byId("verification-status");
         try {
@@ -316,6 +387,7 @@ function verifyAddress(resend) {
         if (!isCurrentAuthContext(context)) return;
         if (context.user.emailVerified) {
             await loadAccount(context.user);
+            if (!byId("registration-panel").hidden) byId("registration-panel").scrollIntoView({ block: "start" });
         } else if (resend) {
             await sendEmailVerification(context.user);
             if (isCurrentAuthContext(context)) setStatus(status, "Verification email sent.", "success");

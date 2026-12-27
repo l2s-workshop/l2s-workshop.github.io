@@ -73,6 +73,7 @@ input[type="checkbox"] {flex:none;margin-top:.18em;width:1.25em;height:1.25em}
 .dashboard-list {padding-left:1.2em}
 .table-wrapper {overflow-x:auto;margin-bottom:1.5em}
 .member-table {border-collapse:collapse;width:100%}
+.member-table th {overflow-wrap:normal}
 .member-table td {font-weight:500}
 .password-form .field-help {margin-top:.6em}
 @media (max-width:760px) {
