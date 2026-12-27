@@ -1,12 +1,11 @@
 import {
-    EmailAuthProvider,
+    GoogleAuthProvider,
     getIdTokenResult,
+    isSignInWithEmailLink,
     onAuthStateChanged,
-    reauthenticateWithCredential,
-    sendPasswordResetEmail,
-    signInWithEmailAndPassword,
-    signOut,
-    updatePassword
+    signInWithEmailLink,
+    signInWithPopup,
+    signOut
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 import { getToken as getAppCheckToken } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app-check.js";
 import { httpsCallable } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-functions.js";
@@ -28,20 +27,22 @@ const callRegisterTeam = httpsCallable(functions, "registerTeam", {
 });
 const callGetMyTeam = httpsCallable(functions, "getMyTeam", { timeout: 60000 });
 const callUpdateMyTeam = httpsCallable(functions, "updateMyTeam", { timeout: 75000 });
-const callCompleteInitialPasswordChange = httpsCallable(
-    functions,
-    "completeInitialPasswordChange",
-    { timeout: 60000 }
-);
+const callRequestSignInLink = httpsCallable(functions, "requestSignInLink", { timeout: 60000 });
 
 const elements = {
     portal: document.getElementById("registration-portal"),
     portalLoading: document.getElementById("portal-loading"),
     publicAuth: document.getElementById("public-auth"),
-    registerTab: document.getElementById("register-tab"),
-    loginTab: document.getElementById("login-tab"),
-    registerPanel: document.getElementById("register-tab-panel"),
-    loginPanel: document.getElementById("login-tab-panel"),
+    registerPanel: document.getElementById("registration-panel"),
+    registerEmail: document.getElementById("register-primary-email"),
+    registerSignout: document.getElementById("register-signout"),
+    googleSignIn: document.getElementById("google-signin"),
+    loginHeading: document.getElementById("login-heading"),
+    loginIntro: document.getElementById("login-intro"),
+    returningTeam: document.getElementById("returning-team"),
+    emailAlternative: document.getElementById("email-alternative"),
+    emailSubmit: document.getElementById("email-submit"),
+    cancelLink: document.getElementById("cancel-link"),
     registrationForm: document.getElementById("registration-form"),
     registrationStatus: document.getElementById("registration-status"),
     registrationMembers: document.getElementById("registration-members"),
@@ -50,14 +51,7 @@ const elements = {
     registrationMembersAnnouncement: document.getElementById("registration-members-announcement"),
     loginForm: document.getElementById("login-form"),
     loginEmail: document.getElementById("login-email"),
-    loginPassword: document.getElementById("login-password"),
     loginStatus: document.getElementById("login-status"),
-    registrationSpamNotice: document.getElementById("registration-spam-notice"),
-    forgotPasswordButton: document.getElementById("forgot-password-button"),
-    initialPasswordPanel: document.getElementById("initial-password-panel"),
-    initialPasswordForm: document.getElementById("initial-password-form"),
-    initialPasswordStatus: document.getElementById("initial-password-status"),
-    forcedSignoutButton: document.getElementById("forced-signout-button"),
     dashboardPanel: document.getElementById("dashboard-panel"),
     dashboardStatus: document.getElementById("dashboard-status"),
     dashboardView: document.getElementById("dashboard-view"),
@@ -80,9 +74,7 @@ const elements = {
     editMembersAnnouncement: document.getElementById("edit-members-announcement"),
     editTeamName: document.getElementById("edit-team-name"),
     editPrimaryEmail: document.getElementById("edit-primary-email"),
-    cancelEditButton: document.getElementById("cancel-edit-button"),
-    changePasswordForm: document.getElementById("change-password-form"),
-    changePasswordStatus: document.getElementById("change-password-status")
+    cancelEditButton: document.getElementById("cancel-edit-button")
 };
 
 const INITIAL_MEMBER_SLOTS = 3;
@@ -111,6 +103,10 @@ const submissionsEnabled = window.l2sRegistration.SUBMISSIONS_ENABLED === true
     && location.origin === "https://l2s-workshop.github.io";
 
 let currentTeam = null;
+let signInLink = null;
+let registrationOwner = null;
+const signInHeading = elements.loginHeading.textContent;
+const signInIntro = elements.loginIntro.textContent;
 let registrationAttempt = readStoredRegistrationAttempt();
 let authenticationSequence = 0;
 let signedOutMessage = "";
@@ -134,13 +130,23 @@ const editMemberEditor = {
 };
 const memberEditors = [registrationMemberEditor, editMemberEditor];
 
-initializeMemberEditor(registrationMemberEditor);
-initializeMemberEditor(editMemberEditor);
-initializeTabs();
-initializeEventHandlers();
-
-onAuthStateChanged(auth, handleAuthenticationState);
-window.l2sTeamRegistrationReady = true;
+export async function startTeamRegistration(link) {
+    await authPersistenceReady;
+    initializeMemberEditor(registrationMemberEditor);
+    initializeMemberEditor(editMemberEditor);
+    initializeEventHandlers();
+    if (link) {
+        if (isSignInWithEmailLink(auth, link)
+            && new URL(link).searchParams.get("apiKey") === auth.app.options.apiKey) {
+            signInLink = link;
+        } else {
+            signedOutMessage = "This sign-in link is invalid. Request a new one below.";
+            signedOutMessageState = "error";
+        }
+    }
+    onAuthStateChanged(auth, handleAuthenticationState);
+    window.l2sTeamRegistrationReady = true;
+}
 
 function initializeMemberEditor(editor) {
     resetMemberEditor(editor);
@@ -350,59 +356,80 @@ function createMemberField(prefix, index, key, labelText, type, maximum, autocom
     return wrapper;
 }
 
-function initializeTabs() {
-    const tabs = [elements.registerTab, elements.loginTab];
-    const requestedMode = new URLSearchParams(window.location.search).get("mode");
-
-    activateTab(requestedMode === "login" ? "login" : "register");
-
-    elements.registerTab.addEventListener("click", () => activateTab("register"));
-    elements.loginTab.addEventListener("click", () => activateTab("login"));
-
-    tabs.forEach((tab, index) => {
-        tab.addEventListener("keydown", (event) => {
-            if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
-                return;
-            }
-
-            event.preventDefault();
-            let nextIndex = index;
-
-            if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
-            if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
-            if (event.key === "Home") nextIndex = 0;
-            if (event.key === "End") nextIndex = tabs.length - 1;
-
-            const nextMode = nextIndex === 0 ? "register" : "login";
-            activateTab(nextMode);
-            tabs[nextIndex].focus();
-        });
-    });
+function showSignIn() {
+    const confirming = Boolean(signInLink);
+    elements.loginHeading.textContent = confirming ? "Confirm your email" : signInHeading;
+    elements.loginIntro.textContent = confirming
+        ? "Enter the same address you used to request this link. Only continue if you requested it yourself."
+        : signInIntro;
+    elements.returningTeam.hidden = confirming;
+    elements.googleSignIn.hidden = confirming;
+    elements.emailAlternative.hidden = confirming;
+    elements.emailSubmit.textContent = confirming ? "Finish signing in" : "Email me a sign-in link";
+    elements.cancelLink.hidden = !confirming;
+    setPortalState("public");
+    setStatus(elements.loginStatus, signedOutMessage, signedOutMessage ? signedOutMessageState : "");
+    signedOutMessage = "";
+    signedOutMessageState = "success";
+    if (confirming) elements.loginEmail.focus();
 }
 
-function activateTab(mode) {
-    const showLogin = mode === "login";
-
-    if (!showLogin) setRegistrationSpamNotice(false);
-
-    elements.registerTab.setAttribute("aria-selected", String(!showLogin));
-    elements.registerTab.tabIndex = showLogin ? -1 : 0;
-    elements.loginTab.setAttribute("aria-selected", String(showLogin));
-    elements.loginTab.tabIndex = showLogin ? 0 : -1;
-    elements.registerPanel.hidden = showLogin;
-    elements.loginPanel.hidden = !showLogin;
+function setLoginBusy(busy) {
+    setFormBusy(elements.loginForm, busy);
+    elements.googleSignIn.disabled = busy;
 }
 
-function setRegistrationSpamNotice(visible) {
-    elements.registrationSpamNotice.hidden = !visible;
+async function handleGoogleSignIn() {
+    if (signInLink || elements.loginForm.getAttribute("aria-busy") === "true") return;
+    const sequence = authenticationSequence;
+    setLoginBusy(true);
+    setStatus(elements.loginStatus, "Choose your Google account in the pop-up.", "loading");
+    try {
+        // Start the popup in the click handler. No organizer permissions are requested.
+        await signInWithPopup(auth, new GoogleAuthProvider());
+    } catch (error) {
+        if (sequence !== authenticationSequence) return;
+        setStatus(elements.loginStatus, safeErrorMessage(error, "google"), "error");
+    } finally {
+        if (sequence === authenticationSequence) setLoginBusy(false);
+    }
+}
 
-    if (visible) {
-        elements.loginEmail.setAttribute(
-            "aria-describedby",
-            "login-status registration-spam-notice"
-        );
-    } else {
-        elements.loginEmail.removeAttribute("aria-describedby");
+async function handleEmailSignIn(event) {
+    event.preventDefault();
+    if (elements.loginForm.getAttribute("aria-busy") === "true") return;
+    const email = normalizeEmail(elements.loginEmail.value);
+    if (!isValidEmail(email)) {
+        setStatus(elements.loginStatus, "Enter a valid contact email address.", "error");
+        elements.loginEmail.focus();
+        return;
+    }
+
+    const sequence = authenticationSequence;
+    setLoginBusy(true);
+    setStatus(elements.loginStatus, signInLink ? "Checking your link…" : "Requesting a sign-in link…", "loading");
+    try {
+        if (signInLink) {
+            const result = await signInWithEmailLink(auth, email, signInLink);
+            signInLink = null;
+            // Completing a link for an existing UID need not produce an auth state event.
+            if (auth.currentUser?.uid === result.user.uid) await handleAuthenticationState(result.user);
+            return;
+        }
+        await requireRegistrationAppCheckToken();
+        if (sequence !== authenticationSequence) return;
+        const result = await callRequestSignInLink({ email });
+        if (sequence !== authenticationSequence) return;
+        if (result.data?.accepted !== true) throw new Error("Missing sign-in request acknowledgement");
+        elements.loginForm.reset();
+        setStatus(elements.loginStatus,
+            "Check your inbox and spam folder for a one-time link. Open it and enter the same email address to sign in.",
+            "success");
+    } catch (error) {
+        if (sequence !== authenticationSequence) return;
+        setStatus(elements.loginStatus, safeErrorMessage(error, signInLink ? "link" : "request-link"), "error");
+    } finally {
+        if (sequence === authenticationSequence) setLoginBusy(false);
     }
 }
 
@@ -410,84 +437,83 @@ function initializeEventHandlers() {
     if (submissionsEnabled) {
         session.issue.addEventListener("click", requestSubmissionSession);
         document.getElementById("clear-token").addEventListener("click", clearSubmissionSession);
-        window.addEventListener("pagehide", clearSubmissionSession);
     }
+    // A cached document can otherwise restore an old roster or sign-in link.
+    window.addEventListener("pagehide", () => {
+        ++authenticationSequence;
+        signInLink = null;
+        clearPrivateState();
+        setPortalState("loading");
+    });
+    window.addEventListener("pageshow", event => {
+        if (event.persisted) handleAuthenticationState(auth.currentUser);
+    });
     elements.registrationForm.addEventListener("input", () => {
         registrationAttempt = null;
     });
     elements.registrationForm.addEventListener("submit", handleRegistration);
-    elements.loginForm.addEventListener("submit", handleLogin);
-    elements.loginEmail.addEventListener("input", () => setRegistrationSpamNotice(false));
-    elements.forgotPasswordButton.addEventListener("click", handleForgotPassword);
-    elements.initialPasswordForm.addEventListener("submit", handleInitialPasswordChange);
+    elements.loginForm.addEventListener("submit", handleEmailSignIn);
+    elements.googleSignIn.addEventListener("click", handleGoogleSignIn);
+    elements.cancelLink.addEventListener("click", async () => {
+        signInLink = null;
+        if (auth.currentUser) await handleSignOut();
+        else await handleAuthenticationState(null);
+    });
     elements.editTeamForm.addEventListener("submit", handleTeamUpdate);
-    elements.changePasswordForm.addEventListener("submit", handleNormalPasswordChange);
     elements.editTeamButton.addEventListener("click", openEditForm);
     elements.cancelEditButton.addEventListener("click", closeEditForm);
     elements.signoutButton.addEventListener("click", handleSignOut);
-    elements.forcedSignoutButton.addEventListener("click", handleSignOut);
+    elements.registerSignout.addEventListener("click", handleSignOut);
+}
+
+function verifiedEmail(identity) {
+    // Firebase reports the email-link sign-in provider as "password".
+    // The backend verifies the session again, including revocation and ownership.
+    const email = normalizeEmail(identity.claims.email);
+    if (!["google.com", "password"].includes(identity.signInProvider)
+        || identity.claims.email_verified !== true || !isValidEmail(email)) {
+        throw new Error("Unverified contact");
+    }
+    return email;
 }
 
 async function handleAuthenticationState(user) {
+    if (signInLink) {
+        // A tab opened from an email may have inherited a previous browser session.
+        // Never show that session's team while the user is confirming a link.
+        if (elements.loginForm.getAttribute("aria-busy") === "true") return;
+        clearPrivateState();
+        showSignIn();
+        return;
+    }
+
     const sequence = ++authenticationSequence;
     const context = user ? { sequence, uid: user.uid } : null;
     clearPrivateState();
     setPortalState("loading");
+    if (!user) {
+        showSignIn();
+        return;
+    }
 
     try {
-        await authPersistenceReady;
-
-        if (sequence !== authenticationSequence) return;
-        if (context && !isCurrentAuthContext(context)) return;
-
-        if (!user) {
-            elements.loginPassword.value = "";
-            setPortalState("public");
-
-            if (signedOutMessage) {
-                activateTab("login");
-                setStatus(elements.loginStatus, signedOutMessage, signedOutMessageState);
-                signedOutMessage = "";
-                signedOutMessageState = "success";
-            }
-            return;
-        }
-
-        // The forced refresh ensures the latest mustChangePassword custom claim is used.
-        const tokenResult = await getIdTokenResult(user, true);
-
+        const identity = await getIdTokenResult(user, true);
         if (!isCurrentAuthContext(context)) return;
-
-        if (tokenResult.claims.mustChangePassword === true) {
-            setPortalState("initial-password");
-            elements.initialPasswordForm.querySelector("input")?.focus();
-            return;
-        }
-
-        setPortalState("dashboard");
-        await loadMyTeam(context);
+        const email = verifiedEmail(identity);
+        await loadMyTeam(context, email);
     } catch (error) {
-        if (context ? !isCurrentAuthContext(context) : sequence !== authenticationSequence) return;
-
+        if (!isCurrentAuthContext(context)) return;
         clearPrivateState();
-        signedOutMessage = "The secure session could not be verified. Sign in again.";
+        signedOutMessage = "We couldn’t verify your team account. Try signing in again or contact the organizers.";
         signedOutMessageState = "error";
-
-        if (user) {
-            try {
-                await signOut(auth);
-            } catch {
-                // Keep all private UI and data hidden even if Firebase sign-out fails.
+        try {
+            await signOut(auth);
+        } catch {
+            if (sequence === authenticationSequence) {
+                setPortalState("blocked");
+                elements.portalLoading.hidden = false;
+                setStatus(elements.portalLoading, "Sign-out failed. Close this tab before leaving your device.", "error");
             }
-        }
-
-        if (sequence === authenticationSequence) {
-            elements.loginPassword.value = "";
-            activateTab("login");
-            setPortalState("public");
-            setStatus(elements.loginStatus, signedOutMessage, signedOutMessageState);
-            signedOutMessage = "";
-            signedOutMessageState = "success";
         }
     }
 }
@@ -496,13 +522,13 @@ function clearPrivateState() {
     clearSubmissionSession();
     session.panel.hidden = true;
     currentTeam = null;
-    elements.loginPassword.value = "";
-    setRegistrationSpamNotice(false);
+    registrationOwner = null;
     elements.dashboardView.hidden = true;
     elements.editTeamForm.hidden = true;
-    elements.initialPasswordForm.reset();
-    elements.changePasswordForm.reset();
+    elements.loginForm.reset();
+    elements.registrationForm.reset();
     elements.editTeamForm.reset();
+    resetMemberEditor(registrationMemberEditor);
     resetMemberEditor(editMemberEditor);
 
     [
@@ -512,7 +538,9 @@ function clearPrivateState() {
         elements.dashboardCreatedAt,
         elements.dashboardUpdatedAt,
         elements.dashboardRevision,
-        elements.dashboardSyncStatus
+        elements.dashboardSyncStatus,
+        elements.registrationMembersAnnouncement,
+        elements.editMembersAnnouncement
     ].forEach((element) => {
         element.textContent = "";
         delete element.dataset.state;
@@ -520,14 +548,15 @@ function clearPrivateState() {
 
     elements.dashboardTracks.replaceChildren();
     elements.dashboardMembers.replaceChildren();
+    clearFieldErrors(elements.registrationForm);
     clearFieldErrors(elements.editTeamForm);
-    setStatus(elements.initialPasswordStatus, "", "");
+    setStatus(elements.registrationStatus, "", "");
     setStatus(elements.dashboardStatus, "", "");
     setStatus(elements.editTeamStatus, "", "");
-    setStatus(elements.changePasswordStatus, "", "");
-    setFormBusy(elements.initialPasswordForm, false);
+    setStatus(elements.loginStatus, "", "");
+    setLoginBusy(false);
+    setFormBusy(elements.registrationForm, false);
     setFormBusy(elements.editTeamForm, false);
-    setFormBusy(elements.changePasswordForm, false);
 }
 
 function captureAuthContext() {
@@ -555,12 +584,16 @@ function setPortalState(state) {
     elements.portal.setAttribute("aria-busy", String(isLoading));
     elements.portalLoading.hidden = !isLoading;
     elements.publicAuth.hidden = state !== "public";
-    elements.initialPasswordPanel.hidden = state !== "initial-password";
+    elements.registerPanel.hidden = state !== "register";
     elements.dashboardPanel.hidden = state !== "dashboard";
 }
 
 async function handleRegistration(event) {
     event.preventDefault();
+    const context = registrationOwner;
+    if (!isCurrentAuthContext(context) || elements.registerPanel.hidden
+        || elements.registrationForm.getAttribute("aria-busy") === "true") return;
+    elements.registerEmail.value = context.email;
     clearFieldErrors(elements.registrationForm);
 
     const input = readTeamForm(elements.registrationForm, true);
@@ -605,48 +638,40 @@ async function handleRegistration(event) {
         // callable. Firebase otherwise substitutes a dummy token when browser
         // attestation fails, which turns the useful client error into HTTP 401.
         await requireRegistrationAppCheckToken();
-        setStatus(
-            elements.registrationStatus,
-            "Security verification completed. Creating the team account and organizer record…",
-            "loading"
-        );
-        const attempt = await getOrCreateRegistrationAttempt(requestPayload);
+        if (!isCurrentAuthContext(context)) return;
+        setStatus(elements.registrationStatus, "Registering your team…", "loading");
+        const attempt = await getOrCreateRegistrationAttempt(requestPayload, context);
+        if (!attempt || !isCurrentAuthContext(context)) return;
         const result = await callRegisterTeam({
             ...requestPayload,
             idempotencyKey: attempt.idempotencyKey
         });
+        if (!isCurrentAuthContext(context)) return;
         const { teamId, emailStatus } = parseRegistrationResult(result.data);
-        const successfulMessage = `Registration completed for ${teamId}. Check the primary contact email for the temporary password and sign-in instructions.`;
-        const pendingMessage = `${teamId} was created. Confirmation-email delivery is still pending and will be retried securely.`;
-        const failedMessage = `${teamId} was created, but confirmation-email delivery needs organizer attention. Contact shashank.agnihotri@uni-mannheim.de.`;
-
         clearRegistrationAttempt();
-        elements.registrationForm.reset();
-        resetMemberEditor(registrationMemberEditor);
-        clearFieldErrors(elements.registrationForm);
-        setStatus(elements.registrationStatus, "", "");
-        elements.loginEmail.value = validation.data.primaryContactEmail;
-        activateTab("login");
-        setStatus(
-            elements.loginStatus,
-            emailStatus === "failed" ? failedMessage : emailStatus === "pending" ? pendingMessage : successfulMessage,
-            ["pending", "failed"].includes(emailStatus) ? "warning" : "success"
-        );
-        // A pending email will be delivered asynchronously by the managed
-        // reconciler, so the recipient still needs the spam-folder reminder.
-        setRegistrationSpamNotice(emailStatus !== "failed");
-        elements.loginEmail.focus();
+        clearPrivateState();
+        setPortalState("loading");
+        try {
+            await loadMyTeam(context, context.email, teamId);
+            if (!isCurrentAuthContext(context)) return;
+            const note = emailStatus === "pending" ? " Your confirmation email is queued."
+                : emailStatus === "failed" ? " Contact the organizers about your confirmation email." : "";
+            setStatus(elements.dashboardStatus, `Team ${teamId} is registered.${note}`,
+                emailStatus === "failed" ? "warning" : "success");
+        } catch {
+            if (!isCurrentAuthContext(context)) return;
+            setPortalState("dashboard");
+            setStatus(elements.dashboardStatus,
+                `Team ${teamId} was registered. Reload this page to open the dashboard.`, "warning");
+        }
     } catch (error) {
-        const code = errorCode(error);
-        if (["functions/already-exists", "functions/failed-precondition"].includes(code)) {
-            // These conflicts are terminal for the replay UUID. Keep the same
-            // public flow and wording for both so the form does not disclose
-            // whether an arbitrary private address already has an account.
+        if (!isCurrentAuthContext(context)) return;
+        if (["functions/already-exists", "functions/failed-precondition"].includes(errorCode(error))) {
             clearRegistrationAttempt();
         }
         setStatus(elements.registrationStatus, safeErrorMessage(error, "registration"), "error");
     } finally {
-        setFormBusy(elements.registrationForm, false);
+        if (isCurrentAuthContext(context)) setFormBusy(elements.registrationForm, false);
     }
 }
 
@@ -692,8 +717,9 @@ function parseRegistrationResult(value) {
     return { teamId, emailStatus };
 }
 
-async function getOrCreateRegistrationAttempt(requestPayload) {
-    const fingerprint = await sha256Fingerprint(JSON.stringify(requestPayload));
+async function getOrCreateRegistrationAttempt(requestPayload, context) {
+    const fingerprint = await sha256Fingerprint(JSON.stringify({ uid: context.uid, ...requestPayload }));
+    if (!isCurrentAuthContext(context)) return null;
     const storedAttempt = registrationAttempt ?? readStoredRegistrationAttempt();
 
     if (storedAttempt?.fingerprint === fingerprint) {
@@ -773,150 +799,35 @@ function clearRegistrationAttempt() {
     removeStoredRegistrationAttempt();
 }
 
-async function handleLogin(event) {
-    event.preventDefault();
-    setRegistrationSpamNotice(false);
-    const email = normalizeEmail(elements.loginEmail.value);
-    const password = elements.loginPassword.value;
-
-    if (!isValidEmail(email) || password === "") {
-        setStatus(elements.loginStatus, "Enter a valid login email and password.", "error");
-        return;
-    }
-
-    setFormBusy(elements.loginForm, true);
-    setStatus(elements.loginStatus, "Signing in securely…", "loading");
-
+async function loadMyTeam(context, email, expectedTeamId = null) {
+    let result;
     try {
-        await authPersistenceReady;
-        await signInWithEmailAndPassword(auth, email, password);
-        setStatus(elements.loginStatus, "Signed in. Checking account security…", "loading");
-    } catch (error) {
-        elements.loginPassword.value = "";
-        setStatus(elements.loginStatus, safeErrorMessage(error, "login"), "error");
-    } finally {
-        setFormBusy(elements.loginForm, false);
-    }
-}
-
-async function handleForgotPassword() {
-    setRegistrationSpamNotice(false);
-    const email = normalizeEmail(elements.loginEmail.value);
-
-    if (!isValidEmail(email)) {
-        setStatus(elements.loginStatus, "Enter a valid email address before requesting a reset.", "error");
-        elements.loginEmail.focus();
-        return;
-    }
-
-    elements.forgotPasswordButton.disabled = true;
-    setStatus(elements.loginStatus, "Requesting password-reset instructions…", "loading");
-
-    try {
-        await authPersistenceReady;
-        await sendPasswordResetEmail(auth, email);
-        setStatus(
-            elements.loginStatus,
-            "If an account exists for that email address, password-reset instructions have been sent.",
-            "success"
-        );
-    } catch (error) {
-        const code = errorCode(error);
-
-        if (["auth/network-request-failed", "auth/too-many-requests"].includes(code)) {
-            setStatus(
-                elements.loginStatus,
-                code === "auth/network-request-failed"
-                    ? "The reset request could not reach the service. Check the connection and try again."
-                    : "If an account exists for that email address, password-reset instructions have been sent.",
-                code === "auth/network-request-failed" ? "error" : "success"
-            );
-        } else {
-            // Keep reset responses neutral so the UI does not reveal whether an account exists.
-            setStatus(
-                elements.loginStatus,
-                "If an account exists for that email address, password-reset instructions have been sent.",
-                "success"
-            );
-        }
-    } finally {
-        elements.forgotPasswordButton.disabled = false;
-    }
-}
-
-async function handleInitialPasswordChange(event) {
-    event.preventDefault();
-    const newPasswordInput = elements.initialPasswordForm.elements.newPassword;
-    const confirmPasswordInput = elements.initialPasswordForm.elements.confirmPassword;
-    const newPassword = newPasswordInput.value;
-    const confirmation = confirmPasswordInput.value;
-
-    if (newPassword.length < 12 || newPassword.length > 128) {
-        setStatus(elements.initialPasswordStatus, "Use a password containing 12–128 characters.", "error");
-        newPasswordInput.focus();
-        return;
-    }
-
-    if (newPassword !== confirmation) {
-        setStatus(elements.initialPasswordStatus, "The new-password entries do not match.", "error");
-        confirmPasswordInput.focus();
-        return;
-    }
-
-    const context = captureAuthContext();
-
-    if (!context) {
-        setStatus(elements.initialPasswordStatus, "Sign in again before changing the password.", "error");
-        return;
-    }
-
-    setFormBusy(elements.initialPasswordForm, true);
-    setStatus(elements.initialPasswordStatus, "Changing the password securely…", "loading");
-
-    try {
-        await callCompleteInitialPasswordChange({ newPassword });
-
-        if (!isCurrentAuthContext(context)) return;
-
-        elements.initialPasswordForm.reset();
-        signedOutMessage = "Password changed successfully. Sign in again using your new password.";
-        signedOutMessageState = "success";
-        await signOut(auth);
+        result = await callGetMyTeam({});
     } catch (error) {
         if (!isCurrentAuthContext(context)) return;
-        setStatus(elements.initialPasswordStatus, safeErrorMessage(error, "initial-password"), "error");
-    } finally {
-        if (isCurrentAuthContext(context)) {
-            setFormBusy(elements.initialPasswordForm, false);
-        }
+        // A missing HTTPS route can also produce a 404. Only the server's
+        // explicit no-team result authorizes showing an editable roster.
+        if (expectedTeamId || errorCode(error) !== "functions/not-found"
+            || errorDetail(error, "reason") !== "no-team") throw error;
+        registrationOwner = { ...context, email };
+        elements.registerEmail.value = email;
+        resetMemberEditor(registrationMemberEditor, [{ email }]);
+        elements.registrationMembers.querySelector('[data-member-field="email"]').readOnly = true;
+        setPortalState("register");
+        elements.registrationForm.elements.teamName.focus();
+        return;
     }
-}
 
-async function loadMyTeam(context = captureAuthContext()) {
-    if (!context || !isCurrentAuthContext(context)) return;
-
-    elements.dashboardView.hidden = true;
-    setStatus(elements.dashboardStatus, "Loading your team registration…", "loading");
-
-    try {
-        const result = await callGetMyTeam({});
-
-        if (!isCurrentAuthContext(context)) return;
-
-        const team = extractTeam(result.data);
-
-        if (!team) {
-            throw new Error("invalid-team-response");
-        }
-
-        currentTeam = team;
-        renderTeam(team);
-        elements.dashboardView.hidden = false;
-        setStatus(elements.dashboardStatus, "Team registration loaded.", "success");
-    } catch (error) {
-        if (!isCurrentAuthContext(context)) return;
-        setStatus(elements.dashboardStatus, safeErrorMessage(error, "load-team"), "error");
-    }
+    if (!isCurrentAuthContext(context)) return;
+    const team = extractTeam(result.data);
+    if (!team || normalizeEmail(team.primaryContactEmail) !== email
+        || (expectedTeamId && team.teamId !== expectedTeamId)) throw new Error("Invalid team response");
+    clearRegistrationAttempt();
+    currentTeam = team;
+    renderTeam(team);
+    setPortalState("dashboard");
+    elements.dashboardView.hidden = false;
+    setStatus(elements.dashboardStatus, "Team registration loaded.", "success");
 }
 
 function renderTeam(team) {
@@ -1158,91 +1069,21 @@ async function reloadAfterConflict(context) {
     }
 }
 
-async function handleNormalPasswordChange(event) {
-    event.preventDefault();
-    const user = auth.currentUser;
-    const currentPasswordInput = elements.changePasswordForm.elements.currentPassword;
-    const newPasswordInput = elements.changePasswordForm.elements.newPassword;
-    const confirmPasswordInput = elements.changePasswordForm.elements.confirmPassword;
-    const currentPassword = currentPasswordInput.value;
-    const newPassword = newPasswordInput.value;
-    const confirmation = confirmPasswordInput.value;
-
-    if (!user?.email) {
-        setStatus(elements.changePasswordStatus, "Sign in again before changing the password.", "error");
-        return;
-    }
-
-    const context = captureAuthContext();
-
-    if (!context || context.uid !== user.uid) {
-        setStatus(elements.changePasswordStatus, "Sign in again before changing the password.", "error");
-        return;
-    }
-
-    if (currentPassword === "") {
-        setStatus(elements.changePasswordStatus, "Enter the current password.", "error");
-        currentPasswordInput.focus();
-        return;
-    }
-
-    if (newPassword.length < 12 || newPassword.length > 128) {
-        setStatus(elements.changePasswordStatus, "Use a new password containing 12–128 characters.", "error");
-        newPasswordInput.focus();
-        return;
-    }
-
-    if (newPassword !== confirmation) {
-        setStatus(elements.changePasswordStatus, "The new-password entries do not match.", "error");
-        confirmPasswordInput.focus();
-        return;
-    }
-
-    clearSubmissionSession();
-    setFormBusy(elements.changePasswordForm, true);
-    setStatus(elements.changePasswordStatus, "Confirming the current password and applying the change…", "loading");
-
-    try {
-        const credential = EmailAuthProvider.credential(user.email, currentPassword);
-        await reauthenticateWithCredential(user, credential);
-
-        if (!isCurrentAuthContext(context)) return;
-
-        await updatePassword(user, newPassword);
-
-        if (!isCurrentAuthContext(context)) return;
-
-        elements.changePasswordForm.reset();
-        setStatus(elements.changePasswordStatus, "Password changed successfully.", "success");
-    } catch (error) {
-        if (!isCurrentAuthContext(context)) return;
-        setStatus(elements.changePasswordStatus, safeErrorMessage(error, "normal-password"), "error");
-    } finally {
-        if (isCurrentAuthContext(context)) {
-            setFormBusy(elements.changePasswordForm, false);
-        }
-    }
-}
-
 async function handleSignOut() {
-    clearSubmissionSession();
-    elements.signoutButton.disabled = true;
-    elements.forcedSignoutButton.disabled = true;
-
+    signInLink = null;
+    ++authenticationSequence;
+    clearPrivateState();
+    clearRegistrationAttempt();
+    setPortalState("loading");
+    signedOutMessage = "Signed out.";
+    signedOutMessageState = "success";
     try {
-        signedOutMessage = "Signed out successfully.";
-        signedOutMessageState = "success";
         await signOut(auth);
     } catch (error) {
         signedOutMessage = "";
-        signedOutMessageState = "success";
-        const target = elements.initialPasswordPanel.hidden
-            ? elements.dashboardStatus
-            : elements.initialPasswordStatus;
-        setStatus(target, safeErrorMessage(error, "signout"), "error");
-    } finally {
-        elements.signoutButton.disabled = false;
-        elements.forcedSignoutButton.disabled = false;
+        setPortalState("blocked");
+        elements.portalLoading.hidden = false;
+        setStatus(elements.portalLoading, safeErrorMessage(error, "signout"), "error");
     }
 }
 
@@ -1343,7 +1184,12 @@ function extractTeam(response) {
         ? candidate.primaryContactEmail
         : "";
 
-    if (!teamId || !teamName || !primaryContactEmail || !Array.isArray(candidate.members)) {
+    if (!REGISTRATION_TEAM_ID_PATTERN.test(teamId) || !teamName || !isValidEmail(primaryContactEmail)
+        || candidate.status !== "active" || !Number.isInteger(candidate.revision) || candidate.revision < 1
+        || !Array.isArray(candidate.members) || !candidate.members.some(member =>
+            normalizeEmail(member?.email) === normalizeEmail(primaryContactEmail))
+        || (currentTeam && (teamId !== currentTeam.teamId
+            || normalizeEmail(primaryContactEmail) !== normalizeEmail(currentTeam.primaryContactEmail)))) {
         return null;
     }
 
@@ -1401,31 +1247,23 @@ function isRevisionConflict(error) {
 function safeErrorMessage(error, context) {
     const code = errorCode(error);
 
-    if (context === "login") {
-        if ([
-            "auth/invalid-credential",
-            "auth/invalid-login-credentials",
-            "auth/user-not-found",
-            "auth/wrong-password",
-            "auth/invalid-email"
-        ].includes(code)) {
-            return "The email or password is incorrect.";
+    if (context === "google") {
+        if (code === "auth/popup-blocked") return "Allow a pop-up for this site or use an email link.";
+        if (["auth/popup-closed-by-user", "auth/cancelled-popup-request"].includes(code)) {
+            return "Google sign-in was cancelled. You can try again or request a link by email.";
         }
-        if (code === "auth/too-many-requests") {
-            return "Sign-in is temporarily limited after repeated attempts. Wait and try again or reset the password.";
-        }
+        return "Google sign-in couldn’t finish. Try again or request a link by email.";
     }
 
-    if (context === "normal-password") {
-        if (["auth/invalid-credential", "auth/wrong-password"].includes(code)) {
-            return "The current password is incorrect.";
+    if (context === "link") {
+        return "This link couldn’t verify your address. Check the email you entered or request a fresh link.";
+    }
+
+    if (context === "request-link") {
+        if (["functions/resource-exhausted", "auth/too-many-requests"].includes(code)) {
+            return "Please wait before requesting another sign-in link.";
         }
-        if (code === "auth/weak-password") {
-            return "The new password does not meet the account security requirements.";
-        }
-        if (code === "auth/requires-recent-login") {
-            return "The account must be signed in again before changing the password.";
-        }
+        return "The sign-in link couldn’t be requested. Try again later or use Google.";
     }
 
     if (context === "registration") {
@@ -1440,7 +1278,7 @@ function safeErrorMessage(error, context) {
             return "Security verification did not complete, so your form was not submitted. Allow the official reCAPTCHA service at www.recaptcha.net in your browser or privacy extension, then try again. If it still fails, contact shashank.agnihotri@uni-mannheim.de.";
         }
         if (["functions/already-exists", "functions/failed-precondition"].includes(code)) {
-            return "Registration could not be completed. If you may have registered before, use Sign in or password reset. Otherwise contact the organizers.";
+            return "Registration could not be completed. Reload the page to check for an existing team or contact the organizers.";
         }
         if (code === "functions/resource-exhausted") {
             return "Registration is temporarily limited. Please wait before trying again.";
@@ -1453,15 +1291,6 @@ function safeErrorMessage(error, context) {
         }
         if (["functions/internal", "functions/not-found"].includes(code)) {
             return "The registration service is temporarily unavailable. Try again shortly. Repeating the same request will not create a duplicate team. If this continues, contact shashank.agnihotri@uni-mannheim.de.";
-        }
-    }
-
-    if (context === "initial-password") {
-        if (code === "functions/invalid-argument") {
-            return "The new password must contain 12–128 characters.";
-        }
-        if (["functions/failed-precondition", "functions/permission-denied"].includes(code)) {
-            return "This password-change session is no longer valid. Sign out and sign in again.";
         }
     }
 
@@ -1526,11 +1355,11 @@ async function requestSubmissionSession() {
             requireRegistrationAppCheckToken()
         ]);
         if (!active()) return;
-        if (identity.claims.mustChangePassword !== false || !identity.token || !attestation) {
-            setStatus(session.status, "Sign in again and complete the password change first.", "error");
+        if (verifiedEmail(identity) !== normalizeEmail(currentTeam.primaryContactEmail) || !identity.token || !attestation) {
+            setStatus(session.status, "Sign in again with your team’s primary contact address.", "error");
             return;
         }
-        const response = await fetch("https://data.dws.informatik.uni-mannheim.de/machinelearning/l2s-2027/api/v1/session", {
+        const response = await fetch(window.l2sRegistration.submissionSessionEndpoint, {
             method: "POST",
             credentials: "omit",
             cache: "no-store",

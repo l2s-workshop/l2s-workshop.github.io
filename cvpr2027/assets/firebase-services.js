@@ -36,9 +36,8 @@ const appCheck = initializeAppCheck(app, {
 });
 
 const auth = getAuth(app);
-const registrationHost = "https://data.dws.informatik.uni-mannheim.de/machinelearning/l2s-2027/registration";
-const functions = getFunctions(app, !isLocalDevelopment && window.l2sRegistration.selfHosted === true
-    ? registrationHost : functionsRegion);
+const functions = getFunctions(app, isLocalDevelopment
+    ? functionsRegion : window.l2sRegistration.registrationEndpoint);
 
 if (isLocalDevelopment) {
     connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
@@ -46,7 +45,7 @@ if (isLocalDevelopment) {
 }
 
 // Firebase scopes its managed authentication state to the browser session.
-// Application code never writes passwords or team records to Web Storage.
+// Application code never writes email addresses, sign-in links or team records to Web Storage.
 const authPersistenceReady = setPersistence(auth, browserSessionPersistence);
 
 export {
