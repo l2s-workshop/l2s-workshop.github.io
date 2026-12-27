@@ -12,7 +12,8 @@
 <link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script defer src="edition.js"></script>
-<link rel="stylesheet" href="team.css?rules=1">
+<link rel="stylesheet" href="team.css?help=1">
+<script defer src="assets/entry-help.js"></script>
 <style>:focus-visible{outline:3px solid #b5391e;outline-offset:4px}</style>
 <script defer src="assets/firebase-config.js"></script>
 <script defer src="assets/team-registration-fallback.js?rules=1"></script>
@@ -378,36 +379,102 @@
                     <ol id="entry-history"></ol>
                     <form id="prediction-form" method="post" autocomplete="off" hidden>
                         <h4>Submit predictions</h4>
-                        <p class="intro-text">Follow the <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/SUBMISSION.md">submission guide</a> to create one <code>predictions.zip</code> file for 4, 6 and 8 bits. Upload it to Google Drive using an email address on your team roster. Set general access to <strong>Restricted</strong>. Share only this file with <strong id="entry-organizer"></strong> as a viewer. Keep it unchanged and accessible until scoring finishes. We check for new entries every five minutes and email the combined L2S score and AP at each bit depth to the primary contact.</p>
+                        <p class="intro-text">Follow the <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/SUBMISSION.md">submission guide</a> to create one <code>predictions.zip</code> for 4, 6 and 8 bits. Upload it to Google Drive using an email address on your team roster. Set general access to <strong>Restricted</strong> and share only this file with <strong id="entry-organizer"></strong> as a <strong>Viewer</strong>. Keep it unchanged and accessible until scoring finishes.</p>
                         <div class="form-grid two-fields">
-                            <div>
-                                <label for="entry-drive">Google Drive file link or ID</label>
-                                <input id="entry-drive" name="drive" required maxlength="2048" spellcheck="false" autocapitalize="off">
+                            <div class="entry-field">
+                                <div class="entry-heading">
+                                    <label for="entry-drive">Google Drive file link or ID</label>
+                                    <div class="entry-help">
+                                        <div id="entry-drive-help" role="tooltip" hidden>
+                                            <p>In Drive, select <code>predictions.zip</code> and choose <strong>Share → Copy link</strong>. Paste the file link or the highlighted ID between <code>/d/</code> and <code>/view</code>. Folder links do not work.</p>
+                                            <p class="help-example"><strong>Example file link</strong><code>https://drive.google.com/<wbr>file/d/<b>1AbCdEfGhIjKlMn</b>/view</code></p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p id="entry-drive-hint" class="field-help">Paste the link or ID for the <code>predictions.zip</code> file you uploaded.</p>
+                                <input id="entry-drive" name="drive" aria-describedby="entry-drive-hint" required maxlength="2048" spellcheck="false" autocapitalize="off">
                             </div>
-                            <div>
-                                <label for="entry-sha">SHA-256 from the packer</label>
-                                <input id="entry-sha" name="sha256" required minlength="64" maxlength="64" pattern="[a-fA-F0-9]{64}" spellcheck="false" autocapitalize="off">
+                            <div class="entry-field">
+                                <div class="entry-heading">
+                                    <label for="entry-sha">SHA-256 checksum</label>
+                                    <div class="entry-help">
+                                        <div id="entry-sha-help" role="tooltip" hidden>
+                                            <p>The checksum confirms that we received the same ZIP you created. Copy all 64 characters between <code>SHA-256</code> and the filename. If you rebuild the ZIP, upload it again and copy its new checksum.</p>
+                                            <p class="help-example"><strong>Example output (shortened)</strong><code>SHA-256 <b>8f2a…c911</b> predictions.zip</code></p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p id="entry-sha-hint" class="field-help">Copy the 64 characters after <code>SHA-256</code> in the output of <code>prediction_zip.py</code>.</p>
+                                <input id="entry-sha" name="sha256" aria-describedby="entry-sha-hint" required minlength="64" maxlength="64" pattern="[a-fA-F0-9]{64}" spellcheck="false" autocapitalize="off">
                             </div>
                         </div>
-                        <p class="intro-text">The leaderboard shows your team ID, name, method, training data and pretrained weights. Leave personal information out of those fields. Computing resources are for organizer review.</p>
+                        <div class="entry-visibility">
+                            <div class="entry-heading">
+                                <h4>Public leaderboard</h4>
+                                <div class="entry-help">
+                                    <div id="entry-public-help" role="tooltip" hidden>
+                                        <p>Use model and dataset names in the public fields. Leave out personal names, email addresses, private links and file paths. Your roster and affiliations stay private.</p>
+                                        <p class="help-example"><strong>Example public description</strong>Faster R-CNN trained on RAWDet-7 with ImageNet-1K weights.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <p>Your team ID, team name, scores, method, training data and pretrained weights are public. Keep personal details out of these fields. Only the organizers see your computing resources.</p>
+                        </div>
                         <div class="form-grid two-fields">
-                            <div>
-                                <label for="entry-method">Method</label>
-                                <input id="entry-method" name="methodName" required maxlength="160">
+                            <div class="entry-field">
+                                <div class="entry-heading">
+                                    <label for="entry-method">Method</label>
+                                    <div class="entry-help">
+                                        <div id="entry-method-help" role="tooltip" hidden>
+                                            <p>Give the model name and the main idea behind your approach. Mention any special preprocessing or changes between bit depths. Use up to 160 characters.</p>
+                                            <p class="help-example"><strong>Example</strong>Faster R-CNN with learned gamma correction and a separate model for each bit depth.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p id="entry-method-hint" class="field-help">Name your detector and describe your main contribution in one sentence.</p>
+                                <input id="entry-method" name="methodName" aria-describedby="entry-method-hint" required maxlength="160">
                             </div>
-                            <div>
-                                <label for="entry-training">Training data</label>
-                                <input id="entry-training" name="training_data" required maxlength="400">
+                            <div class="entry-field">
+                                <div class="entry-heading">
+                                    <label for="entry-training">Training data</label>
+                                    <div class="entry-help">
+                                        <div id="entry-training-help" role="tooltip" hidden>
+                                            <p>Give the name, version and split of each dataset used for training or fine-tuning. Include external and synthetic data. Challenge test images are for inference only.</p>
+                                            <p class="help-example"><strong>Example</strong>RAWDet-7 training split (24,864 images) and COCO 2017 train. No synthetic data.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p id="entry-training-hint" class="field-help">List the datasets and splits you trained on, including any external data.</p>
+                                <input id="entry-training" name="training_data" aria-describedby="entry-training-hint" required maxlength="400">
                             </div>
-                            <div>
-                                <label for="entry-pretrained">Pretrained weights</label>
-                                <input id="entry-pretrained" name="pretrained" required maxlength="400">
+                            <div class="entry-field">
+                                <div class="entry-heading">
+                                    <label for="entry-pretrained">Pretrained weights</label>
+                                    <div class="entry-help">
+                                        <div id="entry-pretrained-help" role="tooltip" hidden>
+                                            <p>List each checkpoint, its source, version and pretraining dataset. Specify which parts of the model used those weights, even if you initialized only the backbone.</p>
+                                            <p class="help-example"><strong>Example</strong>Torchvision ResNet-50 backbone with IMAGENET1K_V2 weights. Detection head trained from scratch.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p id="entry-pretrained-hint" class="field-help">Name your starting checkpoints or enter “None” if you trained from scratch.</p>
+                                <input id="entry-pretrained" name="pretrained" aria-describedby="entry-pretrained-hint" required maxlength="400">
                             </div>
-                            <div>
-                                <label for="entry-compute">Computing resources</label>
-                                <input id="entry-compute" name="compute" required maxlength="400">
+                            <div class="entry-field">
+                                <div class="entry-heading">
+                                    <label for="entry-compute">Computing resources</label>
+                                    <div class="entry-help">
+                                        <div id="entry-compute-help" role="tooltip" hidden>
+                                            <p>Give the model and number of GPUs or CPUs. Estimate training and inference time separately. Say whether each time covers one bit depth or all three.</p>
+                                            <p class="help-example"><strong>Example</strong>Training took 12 hours on two A100 GPUs per depth. Inference took 40 minutes on one A100 for all three depths.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p id="entry-compute-hint" class="field-help">Describe the hardware and time used for training and inference.</p>
+                                <input id="entry-compute" name="compute" aria-describedby="entry-compute-hint" required maxlength="400">
                             </div>
                         </div>
+                        <p class="intro-text">We check for new entries every five minutes and email the combined L2S score and AP at each bit depth to the primary contact.</p>
                         <div class="form-actions">
                             <button type="submit" class="button primary">Submit predictions</button>
                             <small>Each team can submit up to five times in any rolling 30-day period. Each submission counts for 30 days from the time of receipt, even if the file is later rejected. Drafts and duplicate attempts do not count.</small>

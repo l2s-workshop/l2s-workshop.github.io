@@ -106,5 +106,42 @@ input[type="checkbox"] {flex:none;margin-top:.18em;width:1.25em;height:1.25em}
 #entry-history {padding-left:1.35em}
 #entry-history li {margin:1em 0;overflow-wrap:anywhere}
 #entry-history button {display:block;margin-top:.4em}
-#entry-sha {font:1rem/1.4 monospace}
+#entry-sha {font-family:monospace}
 #prediction-form {margin-top:1.8em}
+#prediction-form .form-grid {align-items:stretch}
+.entry-field {display:flex;flex-direction:column;min-width:0}
+.entry-field .field-help {flex:1;line-height:1.4;margin:0 0 .58em}
+.entry-heading {position:relative;display:flex;align-items:center}
+.entry-heading :is(label,h4) {margin:0;line-height:1.25}
+.entry-visibility {margin:1.55em 0 .75em;padding-top:1em;border-top:1px solid var(--rule)}
+.entry-visibility p {margin:.2em 0;max-width:79ch}
+.entry-help {flex:none}
+.entry-help button {
+    display:grid;place-items:center;position:relative;width:44px;height:44px;padding:0;
+    font:800 1rem/1 Figtree,Arial,sans-serif;color:var(--sea);border-radius:50%;-webkit-tap-highlight-color:transparent
+}
+.entry-help button::before {
+    content:"";position:absolute;inset:10px;border:2px solid;border-radius:50%
+}
+.entry-help button[aria-expanded="true"] {color:var(--ink);background:radial-gradient(circle,var(--sun) 11px,transparent 12px)}
+.entry-help [role="tooltip"] {
+    position:absolute;z-index:5;left:0;top:100%;width:min(100%,26rem);
+    border:2px solid var(--sea);border-radius:10px;padding:1em 1.1em;background:white;
+    box-shadow:0 6px 20px #10383a24;overflow:auto;overscroll-behavior:contain;
+    font-size:1.04rem;line-height:1.46;overflow-wrap:anywhere
+}
+.entry-help.opens-up [role="tooltip"] {top:auto;bottom:100%}
+.entry-help button[aria-expanded="true"]::after {
+    content:"";position:absolute;z-index:6;left:16px;bottom:-8px;width:10px;height:10px;
+    background:white;border:solid var(--sea);border-width:2px 0 0 2px;transform:rotate(45deg)
+}
+.entry-help.opens-up button[aria-expanded="true"]::after {top:-8px;bottom:auto;transform:rotate(225deg)}
+.entry-help p {margin:0}
+.entry-help .help-example {margin-top:.8em;border-left:4px solid var(--sun);padding-left:.8em}
+.entry-help .help-example strong {display:block;color:var(--sea);margin-bottom:.2em}
+.entry-help code {font-size:.92em}
+.entry-help code b {background:var(--cloud);color:var(--sea)}
+@media (max-width:480px), (max-height:500px) {
+    .entry-help [role="tooltip"] {padding:.78em .88em;font-size:1rem;line-height:1.35}
+    .entry-help .help-example {margin-top:.62em;padding-left:.6em}
+}
