@@ -86,8 +86,10 @@ summary::marker{color:var(--sea)}
 details{border-bottom:1px solid var(--rule)}
 details p{max-width:74ch;margin:0 0 1em}
 #scoring{scroll-margin-top:4em}
-.rules math{font-family:ScoreMath,math;font-size:1.1em}
-.rules math[display="block"]{font-size:clamp(1.55rem,6.6vw,1.9rem)}
+.score-guide math{font-family:ScoreMath,math;font-size:1.1em}
+.score-ratios{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1em 3.5em;max-width:74ch;margin:1.25em 0}
+.score-ratios math{font-size:clamp(1.25rem,5.5vw,1.48rem)}
+.math math{font-size:clamp(1.55rem,6.6vw,1.9rem)}
 .math{margin-block:1.25em}
 .status{margin-bottom:0}
 dl,dd{margin:0}
@@ -137,7 +139,7 @@ footer .wrap>a{margin-left:auto;white-space:nowrap}
  .downloads{gap:.9em}
  figure{max-width:490px;margin:2.3em auto}
 }
-@media(max-width:400px){.downloads{font-size:.9em}nav{column-gap:8px;font-size:.88rem}}
+@media(max-width:400px){#scoring{scroll-margin-top:6em}.downloads{font-size:.9em}nav{column-gap:8px;font-size:.88rem}}
 
 @media(max-width:580px){
  nav{display:grid;grid-template-columns:repeat(3,max-content);justify-content:space-between}
