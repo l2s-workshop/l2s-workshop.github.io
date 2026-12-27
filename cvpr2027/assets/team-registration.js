@@ -11,8 +11,7 @@ import {
     signOut,
     updatePassword
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
-import { getToken as getAppCheckToken } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app-check.js";
-import { appCheck, auth, authPersistenceReady } from "./firebase-services.js";
+import { auth, authPersistenceReady } from "./firebase-services.js";
 import { readTeam, saveTeam } from "./team-profile.js";
 import { TRACKS, isValidEmail, normalizeEmail, validateTeamInput } from "./team-validation.js";
 
@@ -78,17 +77,8 @@ const MEMBER_FIELDS = Object.freeze([
     })
 ]);
 
-const session = {
-    panel: document.getElementById("submission-session"),
-    issue: document.getElementById("issue-token"),
-    status: document.getElementById("session-status"),
-    display: document.getElementById("session-display"),
-    field: document.getElementById("session-token"),
-    request: null,
-    expiry: 0
-};
-const submissionsEnabled = window.l2sRegistration.SUBMISSIONS_ENABLED === true
-    && location.origin === "https://l2s-workshop.github.io";
+const entryPanel = byId("submission-session");
+let closeEntries = null;
 
 let currentTeam = null;
 const registrationMemberEditor = {
@@ -135,9 +125,6 @@ elements.editTeamForm.addEventListener("submit", submitTeam);
 elements.editTeamButton.addEventListener("click", openEditForm);
 elements.cancelEditButton.addEventListener("click", closeEditForm);
 elements.changePasswordForm.addEventListener("submit", changePassword);
-session.issue.addEventListener("click", requestSubmissionSession);
-byId("clear-token").addEventListener("click", clearSubmissionSession);
-window.addEventListener("pagehide", clearSubmissionSession);
 onAuthStateChanged(auth, loadAccount);
 window.l2sTeamRegistrationReady = true;
 
@@ -207,8 +194,9 @@ function showTeamForm(user) {
 
 function clearPrivateState() {
     currentTeam = null;
-    clearSubmissionSession();
-    session.panel.hidden = true;
+    closeEntries?.();
+    closeEntries = null;
+    entryPanel.hidden = true;
     elements.dashboardView.hidden = true;
     elements.editTeamForm.hidden = true;
     elements.dashboardMembers.replaceChildren();
@@ -422,7 +410,6 @@ function resetPassword() {
 function logout(event) {
     const status = event.currentTarget.closest("section").querySelector(".form-status");
     action(status, "Signing out…", async () => {
-        clearSubmissionSession();
         await signOut(auth);
         activateTab("login");
     });
@@ -444,7 +431,6 @@ function changePassword(event) {
         if (!isCurrentAuthContext(context)) return;
         await updatePassword(context.user, password);
         if (!isCurrentAuthContext(context)) return;
-        clearSubmissionSession();
         elements.changePasswordForm.reset();
         setStatus(status, "Your password has been changed.", "success");
     });
@@ -724,9 +710,17 @@ function activateTab(mode) {
 }
 
 function renderTeam(team) {
-    clearSubmissionSession();
-    session.panel.hidden = !submissionsEnabled || !REGISTRATION_TEAM_ID_PATTERN.test(team.teamId)
-        || !Array.isArray(team.tracks) || !team.tracks.includes("rawdet7");
+    if (window.l2sRegistration.SUBMISSIONS_ENABLED === true
+        && REGISTRATION_TEAM_ID_PATTERN.test(team.teamId) && team.tracks.includes("rawdet7")) {
+        const context = captureAuthContext();
+        const active = () => isCurrentAuthContext(context) && currentTeam === team;
+        entryPanel.hidden = false;
+        import("./team-submissions.js").then(({ showEntries }) => {
+            if (active()) closeEntries = showEntries(context.user.uid, team.revision, active);
+        }).catch(() => {
+            if (active()) byId("entry-policy").textContent = "Couldn’t load your entries. Reload the page to try again.";
+        });
+    }
     elements.dashboardTeamId.textContent = safeText(team.teamId);
     elements.dashboardTeamName.textContent = safeText(team.teamName);
     elements.dashboardPrimaryEmail.textContent = safeText(team.primaryContactEmail);
@@ -776,7 +770,6 @@ function renderTeam(team) {
 function openEditForm() {
     if (!currentTeam) return;
 
-    clearSubmissionSession();
     populateEditForm(currentTeam);
     elements.dashboardView.hidden = true;
     elements.editTeamForm.hidden = false;
@@ -908,92 +901,4 @@ function formatDate(value) {
         dateStyle: "medium",
         timeStyle: "short"
     }).format(date);
-}
-
-function clearSubmissionSession() {
-    session.request?.abort();
-    session.request = null;
-    window.clearTimeout(session.expiry);
-    session.field.value = "";
-    session.display.hidden = true;
-    session.issue.disabled = false;
-    setStatus(session.status, "", "");
-}
-
-async function requestSubmissionSession() {
-    const context = captureAuthContext();
-    const teamId = currentTeam?.teamId;
-    if (!submissionsEnabled || !context || !teamId || session.request || session.panel.hidden
-        || elements.dashboardPanel.hidden || elements.dashboardView.hidden) return;
-
-    clearSubmissionSession();
-    const request = new AbortController();
-    session.request = request;
-    session.issue.disabled = true;
-    const active = () => isCurrentAuthContext(context) && session.request === request
-        && currentTeam?.teamId === teamId && !elements.dashboardView.hidden && !session.panel.hidden;
-    const timeout = window.setTimeout(() => {
-        if (!active()) return;
-        clearSubmissionSession();
-        setStatus(session.status, "The session request timed out. Try again to get a new token.", "error");
-    }, 50000);
-    setStatus(session.status, "Requesting a submission token…", "loading");
-    try {
-        const [identity, attestation] = await Promise.all([
-            getIdTokenResult(auth.currentUser, true),
-            getAppCheckToken(appCheck).then(result => result.token)
-        ]);
-        if (!active()) return;
-        if (identity.claims.email_verified !== true || !identity.token || !attestation) {
-            setStatus(session.status, "Sign in with your verified email first.", "error");
-            return;
-        }
-        const response = await fetch(window.l2sRegistration.submissionSessionEndpoint, {
-            method: "POST",
-            credentials: "omit",
-            cache: "no-store",
-            redirect: "error",
-            referrerPolicy: "no-referrer",
-            signal: request.signal,
-            headers: {
-                Authorization: "Bearer " + identity.token,
-                "X-Firebase-AppCheck": attestation
-            }
-        });
-        if (!active()) return;
-        if (response.status === 403) {
-            setStatus(session.status, "Submissions are closed. Check the challenge page for the schedule.", "warning");
-            return;
-        }
-        if (response.status === 401) {
-            setStatus(session.status, "Sign in again before requesting a submission token.", "error");
-            return;
-        }
-        if (!response.ok) throw new Error("Session request failed");
-        const data = await response.json();
-        if (!active()) return;
-        const expiry = Date.parse(data?.expires);
-        if (data?.team_id !== teamId || typeof data.token !== "string"
-            || !/^[A-Za-z0-9_-]{43}$/u.test(data.token)
-            || typeof data.expires !== "string" || !Number.isFinite(expiry) || expiry <= Date.now()) {
-            throw new Error("Unexpected submission session");
-        }
-        session.field.value = data.token;
-        session.display.hidden = false;
-        session.expiry = window.setTimeout(clearSubmissionSession, Math.min(3600000, expiry - Date.now()));
-        setStatus(session.status, "This token expires at " + new Date(expiry).toLocaleString() + ".", "success");
-        session.field.focus();
-        session.field.select();
-    } catch {
-        if (active()) {
-            clearSubmissionSession();
-            setStatus(session.status, "Couldn’t get a submission token. Check your connection and sign in again.", "error");
-        }
-    } finally {
-        window.clearTimeout(timeout);
-        if (session.request === request) {
-            session.request = null;
-            session.issue.disabled = false;
-        }
-    }
 }

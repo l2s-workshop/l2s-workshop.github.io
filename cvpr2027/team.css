@@ -100,6 +100,10 @@ input[type="checkbox"] {flex:none;margin-top:.18em;width:1.25em;height:1.25em}
     #registration-closed {padding:.85em}
     #registration-closed strong {display:block;margin-bottom:.22em}
 }
-#submission-session {max-width:65ch}
-#session-display {max-width:34em;margin-top:1em}
-#session-token {font:1rem/1.4 monospace}
+#submission-session {margin-top:2em;border-top:1px solid var(--rule)}
+#submission-session h3 {margin:0}
+#entry-history {padding-left:1.35em}
+#entry-history li {margin:1em 0;overflow-wrap:anywhere}
+#entry-history button {display:block;margin-top:.4em}
+#entry-sha {font:1rem/1.4 monospace}
+#prediction-form {margin-top:1.8em}

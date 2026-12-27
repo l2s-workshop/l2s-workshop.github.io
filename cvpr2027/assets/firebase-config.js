@@ -2,9 +2,8 @@
 // firebaseConfig must supply apiKey, authDomain, projectId, messagingSenderId and appId.
 window.l2sRegistration = Object.freeze({
     enabled: true,
-    SUBMISSIONS_ENABLED: false,
-    // Complete HTTPS URL for the private one-hour submission token request.
-    submissionSessionEndpoint: "",
+    SUBMISSIONS_ENABLED: true,
+    LIVE_LEADERBOARD_ENABLED: true,
     firebaseConfig: {
         "projectId": "l2s-registration-2027",
         "authDomain": "l2s-registration-2027.firebaseapp.com",

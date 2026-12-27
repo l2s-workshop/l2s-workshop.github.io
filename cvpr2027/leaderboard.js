@@ -4,19 +4,27 @@
     panel.open = true;
   });
   const endpoint = panel.dataset.url;
-  if (!endpoint) return;
+  const live = window.l2sRegistration?.LIVE_LEADERBOARD_ENABLED === true;
+  if (!live && !endpoint) return;
+
+  async function entries() {
+    if (live) {
+      const { publishedEntries } = await import('./assets/leaderboard-data.js');
+      return publishedEntries();
+    }
+    const response = await fetch(endpoint, {credentials: 'omit', cache: 'no-store', redirect: 'error',
+      signal: AbortSignal.timeout(15000)});
+    if (!response.ok) throw new Error('Leaderboard unavailable');
+    return response.json();
+  }
   const status = panel.querySelector('#board-status');
   let loading = false;
   async function refresh() {
     if (!panel.open || loading) return;
     loading = true;
-    panel.querySelector('tbody').replaceChildren();
     status.textContent = 'Loading development scores…';
     try {
-      const response = await fetch(endpoint, {credentials: 'omit', cache: 'no-store', redirect: 'error',
-        signal: AbortSignal.timeout(15000)});
-      if (!response.ok) throw new Error('Leaderboard unavailable');
-      const teams = await response.json();
+      const teams = await entries();
       const body = document.createElement('tbody');
       const seen = new Set();
       let previous = Infinity;
@@ -40,7 +48,7 @@
           row.insertCell().textContent = value;
         }
       }
-      panel.querySelector('tbody').replaceWith(body);
+      panel.querySelector('table[aria-label="Development leaderboard"] tbody').replaceWith(body);
       status.textContent = teams.length ? 'Best entry per team. Reopen this section to refresh.' :
         'No team has a score yet.';
     } catch (error) {

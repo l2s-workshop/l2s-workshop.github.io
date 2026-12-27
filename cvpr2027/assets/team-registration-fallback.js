@@ -24,19 +24,7 @@
         loading.textContent = "Team services could not start. Reload the page or contact shashank.agnihotri@uni-mannheim.de.";
     }
 
-    function validEndpoint(value) {
-        if (typeof value !== "string" || !value.startsWith("https://")) return false;
-        try {
-            const url = new URL(value);
-            const base = url.origin + (url.pathname === "/" ? "" : url.pathname);
-            return !url.username && !url.password && base === value && !value.endsWith("/");
-        } catch {
-            return false;
-        }
-    }
-
     if ((!local && !production)
-        || (config.SUBMISSIONS_ENABLED && !validEndpoint(config.submissionSessionEndpoint))
         || fb?.projectId !== project || fb.messagingSenderId !== "953152005575"
         || fb.authDomain !== project + ".firebaseapp.com"
         || ![fb.apiKey, fb.messagingSenderId, fb.appId, config.recaptchaEnterpriseSiteKey]

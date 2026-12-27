@@ -328,6 +328,7 @@
                     <section class="account-card" aria-labelledby="dashboard-tracks-heading">
                         <h3 id="dashboard-tracks-heading">Selected track</h3>
                         <ul id="dashboard-tracks" class="dashboard-list"></ul>
+                        <p><a href="https://huggingface.co/datasets/shashankskagnihotri/l2s-private-test-images">Request test images</a> with your team ID and the primary contact’s email on Hugging Face. Keep these images within your registered team.</p>
                     </section>
                     <section class="account-card" aria-labelledby="dashboard-privacy-heading">
                         <h3 id="dashboard-privacy-heading">Team privacy</h3>
@@ -354,17 +355,51 @@
                 <button class="button primary" id="edit-team-button" type="button">Edit team details</button>
 
                 <section id="submission-session" aria-labelledby="submission-session-heading" hidden>
-                    <h3 id="submission-session-heading">Command-line submissions</h3>
-                    <p>Use a private token with the <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/SUBMISSION.md">submission client</a>. It lasts one hour. Creating a token immediately invalidates your team’s previous token.</p>
-                    <button class="button secondary" type="button" id="issue-token">Get a one-hour token</button>
-                    <p class="form-status" id="session-status" role="status" aria-live="polite"></p>
-                    <div id="session-display" hidden>
-                        <label for="session-token">Private submission token</label>
-                        <input id="session-token" type="text" readonly autocomplete="off" spellcheck="false"
-                            autocorrect="off" autocapitalize="off" aria-describedby="session-help">
-                        <small id="session-help">Copy this value into the client’s private prompt. Keep it out of notebooks, screenshots, logs and code.</small>
-                        <button class="text-button" type="button" id="clear-token">Clear token from this page</button>
+                    <div class="security-callout">
+                        <h3 id="submission-session-heading">RAWDet-7 entries</h3>
+                        <button class="text-button" type="button" id="refresh-entries">Refresh entries</button>
                     </div>
+                    <p id="entry-policy" role="status">Loading your entries…</p>
+                    <p id="entry-quota" class="field-help"></p>
+                    <p id="entry-status" class="form-status" role="status"></p>
+                    <ol id="entry-history"></ol>
+                    <form id="prediction-form" method="post" autocomplete="off" hidden>
+                        <h4>Submit predictions</h4>
+                        <p class="intro-text">Use the <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/SUBMISSION.md">challenge packer</a> to create <code>predictions.zip</code> for 4, 6 and 8 bits. Upload it to Google Drive using an email address on your team roster. Set general access to <strong>Restricted</strong> and share only this file with <strong id="entry-organizer"></strong> as a viewer. Keep the file unchanged and accessible until scoring finishes. Entries are queued while we test scoring. We’ll email results to the primary contact.</p>
+                        <div class="form-grid two-fields">
+                            <div>
+                                <label for="entry-drive">Google Drive file link or ID</label>
+                                <input id="entry-drive" name="drive" required maxlength="2048" spellcheck="false" autocapitalize="off">
+                            </div>
+                            <div>
+                                <label for="entry-sha">SHA-256 from the packer</label>
+                                <input id="entry-sha" name="sha256" required minlength="64" maxlength="64" pattern="[a-fA-F0-9]{64}" spellcheck="false" autocapitalize="off">
+                            </div>
+                        </div>
+                        <p class="intro-text">The leaderboard shows your team ID, name, method, training data and pretrained weights. Leave personal information out of those fields. Computing resources are for organizer review.</p>
+                        <div class="form-grid two-fields">
+                            <div>
+                                <label for="entry-method">Method</label>
+                                <input id="entry-method" name="methodName" required maxlength="160">
+                            </div>
+                            <div>
+                                <label for="entry-training">Training data</label>
+                                <input id="entry-training" name="training_data" required maxlength="400">
+                            </div>
+                            <div>
+                                <label for="entry-pretrained">Pretrained weights</label>
+                                <input id="entry-pretrained" name="pretrained" required maxlength="400">
+                            </div>
+                            <div>
+                                <label for="entry-compute">Computing resources</label>
+                                <input id="entry-compute" name="compute" required maxlength="400">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="button primary">Submit predictions</button>
+                            <small>Five distinct submissions per team in any rolling 30 days. Each receipt counts, even if the file is later rejected. Drafts and duplicate attempts do not count.</small>
+                        </div>
+                    </form>
                 </section>
             </div>
 

@@ -14,6 +14,7 @@
 <style>:focus-visible{outline:3px solid #c33b20;outline-offset:5px}</style>
 <script defer src="records.js"></script>
 <script defer src="results.js"></script>
+<script defer src="assets/firebase-config.js"></script>
 <script defer src="leaderboard.js"></script>
 </head>
 <body id="top">
@@ -107,7 +108,7 @@
 <p class="lead">Can your detector still find the bus at four bits?</p>
 <p>Detect <strong>cars, trucks, trams, people, bicycles, motorcycles and buses</strong> across cameras and lighting conditions. The same scene can give a detector 256 levels per channel at 8 bits, 64 at 6 bits or just 16 at 4 bits.</p>
 <p>Each entry covers <strong>all three bit depths</strong>. We compare your results with a fixed sRGB reference on the same scenes. The 4-bit result carries the most weight in the combined score.</p>
-<p><strong>Team registration is open.</strong> <a href="team-registration.html">Register a team</a> or <a href="team-registration.html?mode=login">sign in</a> to update your roster. Challenge submissions are still closed.</p>
+<p><strong>Registration and prediction submissions are open.</strong> <a href="team-registration.html">Register a team</a> or <a href="team-registration.html?mode=login">sign in</a> to update your roster and submit predictions. Entries are queued while we test scoring.</p>
 <div class="downloads"><a class="dataset" href="https://huggingface.co/datasets/shashankskagnihotri/RawDet-7">Get RAWDet-7</a><a href="https://github.com/shashankskagnihotri/l2s-rawdet7">Starter kit</a><a href="https://openreview.net/pdf?id=UHTJrsYieo">Dataset paper</a><a href="https://github.com/Mishalfatima/RawDet-7">Paper code</a></div>
 </div>
 <figure>
@@ -135,7 +136,7 @@
 </figure>
 </div>
 <details id="leaderboard" open><summary>Development leaderboard</summary>
-<p id="board-status" role="status">Evaluation is being tested. Once submissions open, each team’s best entry will appear here with its L2S score and results at all three bit depths.</p>
+<p id="board-status" role="status">Each team’s best scored entry appears here. Scoring is being tested, so results may take longer than usual.</p>
 <div class="data" tabindex="0" role="region" aria-label="Scrollable development results">
 <table aria-label="Development leaderboard"><thead><tr><th>Place</th><th>Team</th><th>L2S</th><th>4-bit AP</th><th>6-bit AP</th><th>8-bit AP</th><th>4-bit gap</th><th>6-bit gap</th><th>8-bit gap</th><th>Method</th><th>Training data</th><th>Pretrained weights</th></tr></thead><tbody></tbody></table>
 </div>
@@ -149,9 +150,11 @@
 <p>Use the starter kit’s fixed log + gamma transform for all three depths. It quantizes sensor samples before combining the green channels. Check each detector on validation images.</p></div></li>
 <li><div><h4>Register one team for all three bit depths</h4>
 <p>The primary contact fills in the <a href="team-registration.html">team registration form</a> with the team name and each member’s full name, email and affiliation. Choose a password, verify the primary email, then confirm the roster. We assign permanent IDs in registration order, starting with L2S-1.</p>
-<p>Keep a record of your method, training data, pretrained weights and compute. We’ll post the submission format here before evaluation opens.</p></div></li>
+<p>The primary contact can then <a href="https://huggingface.co/datasets/shashankskagnihotri/l2s-private-test-images">request the unlabeled test images</a> using the same email address on Hugging Face and the assigned team ID. Keep the images within your registered team.</p></div></li>
+<li><div><h4>Submit predictions</h4>
+<p>Run your detector on all 7,313 images at each bit depth. Follow the <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/SUBMISSION.md">submission guide</a> to package your three prediction files. Sign in to submit the Google Drive file link and SHA-256 from the packer. Tell us about your method, training data, pretrained weights and compute.</p></div></li>
 <li><div><h4>Choose your final entry and write it up</h4>
-<p>Each team can make <strong>up to five submissions in any rolling 30-day period</strong>. Each slot reopens exactly 30 days after its submission. The development leaderboard shows your best score. Before the deadline, <strong>freeze one scored entry</strong>. This locks your choice and ends further uploads.</p>
+<p>Each team can make <strong>up to five submissions in any rolling 30-day period</strong>. Each receipt counts even if the file is later rejected. Drafts and duplicate attempts do not count. Each slot reopens exactly 30 days after its submission. The development leaderboard shows your best score. Before the deadline, <strong>freeze one scored entry</strong>. This locks your choice and ends further uploads.</p>
 <p>Submit a <a href="#abstracts">four-page challenge abstract</a> on OpenReview. Include your team ID and registered team name in the abstract. We will check the source code, training records and reproducibility of leading entries before announcing winners.</p></div></li>
 </ol>
 <h3>Evaluation and results</h3>
@@ -175,7 +178,7 @@
 <noscript>Enable JavaScript for filters or use the source links above.</noscript>
 </details>
 </div>
-<p class="status">Questions about a submission? Contact <a href="mailto:shashank.agnihotri@uni-mannheim.de">Shashank Agnihotri</a>. We’ll post the submission URL here when evaluation opens.</p>
+<p class="status">Questions about a submission? Contact <a href="mailto:shashank.agnihotri@uni-mannheim.de">Shashank Agnihotri</a>. <a href="team-registration.html?mode=login">Sign in to submit predictions</a>.</p>
 </section>
 </div>
 <section class="wrap" id="program">
@@ -199,7 +202,7 @@
 </dl></div>
 <div><h3>Challenge track</h3><dl class="dates">
 <dt>January 15</dt><dd>Challenge rules</dd>
-<dt>January 20</dt><dd>Development leaderboard opens</dd>
+<dt>Open now</dt><dd>Prediction submissions and development leaderboard</dd>
 <dt>May 14</dt><dd>Abstracts and final entry freeze</dd>
 <dt>May 21</dt><dd>Decisions and provisional results</dd>
 <dt>May 28</dt><dd>Reproducibility checks complete</dd>
