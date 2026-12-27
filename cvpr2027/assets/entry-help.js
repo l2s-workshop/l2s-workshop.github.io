@@ -80,5 +80,7 @@
         }
     });
     window.addEventListener("resize", place);
+    // Tabbing can focus the next button before the browser scrolls it into view.
+    window.addEventListener("scroll", place, { passive: true });
     form.addEventListener("reset", close);
 })();
