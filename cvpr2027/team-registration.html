@@ -63,7 +63,7 @@
 
             <section class="auth-panel" id="register-tab-panel" role="tabpanel"
                 aria-labelledby="register-tab">
-                <p class="intro-text">Enter your team’s details and choose a password. Verify the primary email, then confirm your roster to receive a permanent team ID. IDs are assigned in order of completed registration.</p>
+                <p class="intro-text">The primary contact creates one account for the whole team. Enter your team details and choose a password. Keep this tab open while you verify your email, then return to confirm the roster. We assign permanent team IDs in the order teams complete registration.</p>
                 <form id="registration-form" method="post" novalidate>
                     <fieldset class="form-section">
                         <legend><span class="form-step">1.</span><span>Team
@@ -97,7 +97,7 @@
                         <legend><span class="form-step">2.</span><span>Competition track
                                 <span class="required-marker" aria-hidden="true">*</span></span>
                         </legend>
-                        <p id="register-tracks-help" class="field-help">Each entry needs a detector for every depth.</p>
+                        <p id="register-tracks-help" class="field-help">Select RAWDet-7 to register for all three bit depths. Each submission must include predictions for all three.</p>
                         <div class="checkbox-grid">
                             <label class="track-option">
                                 <input type="checkbox" name="tracks" value="rawdet7" required>
@@ -113,7 +113,7 @@
                         <legend><span class="form-step">3.</span><span>Team
                                 members</span></legend>
                         <p id="register-members-help" class="field-help">
-                            You’re the primary contact. Enter your name and affiliation first, then add your teammates. Fill in all three fields for each person you include.
+                            Enter your name and affiliation as team member 1. Your email comes from the primary contact field above. Add the full name, email and affiliation of each teammate. Leave unused rows blank.
                         </p>
                         <div class="member-editor-toolbar">
                             <div class="member-count-copy">
@@ -206,7 +206,7 @@
                                 <input id="submitter-is-member" name="submitterIsMember" type="checkbox"
                                     required data-field="submitterIsMember"
                                     aria-describedby="submitter-is-member-error">
-                                <span>I’m a member of this team. I understand that our team name, ID and track will appear on the public leaderboard. Team members’ names and contact details will stay private.</span>
+                                <span>I am a member of this team. I understand that the leaderboard will show our team name, ID, scores, method, training data and pretrained weights. The organizers will keep our roster, affiliations and contact details private.</span>
                             </label>
                             <span class="field-error" id="submitter-is-member-error"
                                 data-field-error="submitterIsMember"></span>
@@ -228,10 +228,10 @@
                     <div class="narrow-form-panel login-form-panel">
 
                         <h3>Team sign-in</h3>
-                        <p>Use your primary contact email and password to manage your team or finish registration.</p>
+                        <p>Use the primary contact email and password to finish registration, manage your team or submit predictions.</p>
                         <form id="login-form" method="post" novalidate>
                             <div class="form-field">
-                                <label for="login-email">Login email</label>
+                                <label for="login-email">Primary contact email</label>
                                 <input id="login-email" name="email" type="email" maxlength="254"
                                     autocomplete="username" required>
                             </div>
@@ -258,9 +258,9 @@
                 <h2 id="verification-heading">Verify your email</h2>
                 <button class="button secondary" type="button" data-signout>Sign out</button>
             </div>
-            <p class="intro-text">Open the email sent to <strong id="verification-email"></strong> and select <strong>Complete verification</strong>. Return to this tab to confirm your roster and get your team ID. Check your spam folder if the message hasn’t arrived.</p>
+            <p class="intro-text">Follow the link in the email sent to <strong id="verification-email"></strong> and select <strong>Complete verification</strong>. Return to this tab and select <strong>I have verified my email</strong> to review your roster. If you cannot find the email, check your spam folder.</p>
             <div class="form-actions">
-                <button id="check-verification" class="button primary" type="button">I’ve verified my email</button>
+                <button id="check-verification" class="button primary" type="button">I have verified my email</button>
                 <button id="resend-verification" class="text-button" type="button">Resend verification email</button>
             </div>
             <p id="verification-status" class="form-status" role="status" aria-live="polite"></p>
@@ -280,7 +280,7 @@
                 <h2 id="registration-heading">Register your team</h2>
                 <button class="button secondary" type="button" data-signout>Sign out</button>
             </div>
-            <p class="intro-text">Check the team name and every member’s details, then select <strong>Register team</strong> to get your permanent ID.</p>
+            <p class="intro-text">Check your team name and roster, then select <strong>Register team</strong> to receive your permanent team ID.</p>
             <div id="review-form"></div>
         </section>
 
@@ -296,7 +296,7 @@
             <p class="form-status" id="dashboard-status" role="status" aria-live="polite"></p>
 
             <div id="dashboard-view" hidden>
-                <p>Include your <strong>team ID and registered team name</strong> in your challenge abstract.</p>
+                <p>Use the CVPR 2027 paper format for your <a href="./#abstracts">Challenge Extended Abstract</a>. Include your <strong>team ID and registered team name</strong> in the abstract exactly as shown below.</p>
                 <dl class="team-summary">
                     <div>
                         <dt>Team ID</dt>
@@ -328,11 +328,11 @@
                     <section class="account-card" aria-labelledby="dashboard-tracks-heading">
                         <h3 id="dashboard-tracks-heading">Selected track</h3>
                         <ul id="dashboard-tracks" class="dashboard-list"></ul>
-                        <p><a href="https://huggingface.co/datasets/shashankskagnihotri/l2s-private-test-images">Request test images</a> with your team ID and the primary contact’s email on Hugging Face. Keep these images within your registered team.</p>
+                        <p>To <a href="https://huggingface.co/datasets/shashankskagnihotri/l2s-private-test-images">request the unlabeled test images</a>, sign in to Hugging Face with your primary contact email and enter your team ID. Share the images only with registered members of your team.</p>
                     </section>
                     <section class="account-card" aria-labelledby="dashboard-privacy-heading">
                         <h3 id="dashboard-privacy-heading">Team privacy</h3>
-                        <p>Your team name, ID and track can appear with your scores. Your roster and contact details stay private.</p>
+                        <p>The public leaderboard shows your team name, ID, scores, method, training data and pretrained weights. Your roster, affiliations and contact details stay private.</p>
                     </section>
                 </div>
 
@@ -365,7 +365,7 @@
                     <ol id="entry-history"></ol>
                     <form id="prediction-form" method="post" autocomplete="off" hidden>
                         <h4>Submit predictions</h4>
-                        <p class="intro-text">Use the <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/SUBMISSION.md">challenge packer</a> to create <code>predictions.zip</code> for 4, 6 and 8 bits. Upload it to Google Drive using an email address on your team roster. Set general access to <strong>Restricted</strong> and share only this file with <strong id="entry-organizer"></strong> as a viewer. Keep the file unchanged and accessible until scoring finishes. The automatic scorer checks for new entries every five minutes. We’ll email the score and AP for each bit depth to the primary contact.</p>
+                        <p class="intro-text">Follow the <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/SUBMISSION.md">submission guide</a> to create one <code>predictions.zip</code> file for 4, 6 and 8 bits. Upload it to Google Drive using an email address on your team roster. Set general access to <strong>Restricted</strong>. Share only this file with <strong id="entry-organizer"></strong> as a viewer. Keep it unchanged and accessible until scoring finishes. We check for new entries every five minutes and email the combined L2S score and AP at each bit depth to the primary contact.</p>
                         <div class="form-grid two-fields">
                             <div>
                                 <label for="entry-drive">Google Drive file link or ID</label>
@@ -397,7 +397,7 @@
                         </div>
                         <div class="form-actions">
                             <button type="submit" class="button primary">Submit predictions</button>
-                            <small>Five distinct submissions per team in any rolling 30 days. Each receipt counts, even if the file is later rejected. Drafts and duplicate attempts do not count.</small>
+                            <small>Each team can submit up to five times in any rolling 30-day period. Each submission counts for 30 days from the time of receipt, even if the file is later rejected. Drafts and duplicate attempts do not count.</small>
                         </div>
                     </form>
                 </section>
@@ -407,7 +407,7 @@
                 <div class="edit-form-heading">
                     <div>
                         <h3>Edit team details</h3>
-                        <p>Team ID and the primary login email cannot be changed here.</p>
+                        <p>Your team ID is permanent. You cannot edit the primary contact email here.</p>
                     </div>
                     <button class="button secondary compact" id="cancel-edit-button" type="button">Cancel
                         editing</button>
@@ -429,7 +429,7 @@
                             <input id="edit-primary-email" type="email" readonly aria-readonly="true"
                                 data-field="primaryContactEmail"
                                 aria-describedby="edit-primary-email-help edit-primary-email-error">
-                            <small id="edit-primary-email-help">To change the account's primary login email,
+                            <small id="edit-primary-email-help">To request a change to the primary contact email,
                                 contact <a
                                     href="mailto:shashank.agnihotri@uni-mannheim.de">shashank.agnihotri@uni-mannheim.de</a>.</small>
                             <span class="field-error" id="edit-primary-email-error"
@@ -456,7 +456,7 @@
                     <legend><span class="form-step">3.</span><span>Team members</span>
                     </legend>
                     <p id="edit-members-help" class="field-help">
-                        You’re the primary contact. Add or remove teammates here. Enter a name, email and affiliation for each person.
+                        You are the primary contact. Add or remove teammates here. Enter a full name, email and affiliation for each person.
                     </p>
                     <div class="member-editor-toolbar">
                         <div class="member-count-copy">

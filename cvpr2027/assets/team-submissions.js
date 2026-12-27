@@ -55,7 +55,7 @@ export function showEntries(uid, revision, active) {
         } catch (error) {
             if (visible()) status(error.code === "permission-denied"
                 ? "Access denied. Refresh your entries and check your team details and the submission window."
-                : "Couldn’t confirm the request. Refresh your entries before trying again.", "error");
+                : "We could not confirm the request. Refresh your entries before trying again.", "error");
         } finally {
             if (visible()) {
                 refresh.disabled = false;

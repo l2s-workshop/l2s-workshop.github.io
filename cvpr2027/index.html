@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learning to Sense 2.0 | CVPR 2027 workshop, Seattle</title>
-<meta name="description" content="What should a camera measure for a model? A CVPR 2027 workshop on sensor design, learned imaging and the RAWDet-7 low-bit object detection challenge.">
+<meta name="description" content="Learning to Sense 2.0 at CVPR 2027 in Seattle. Submit research on sensing for computer vision or enter the RAWDet-7 low-bit object detection challenge.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="lens.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
@@ -39,77 +39,84 @@
 <div class="title">
 <p class="venue">CVPR 2027 Workshop</p>
 <h1>Learning<br>to Sense 2.0</h1>
-<p class="question">What should a camera measure when a machine is doing the looking?</p>
-<p class="when"><strong>Seattle, in person</strong><br>June 2027. Date, time and room to be announced.</p>
-<div class="downloads"><a class="dataset" href="#papers">Call for Papers</a><a href="#challenge">RAWDet-7 challenge</a></div>
+<p class="question">What should a camera capture to help a computer see?</p>
+<p class="when"><strong>Seattle, WA in June 2027</strong><br>In person. Date, time and room to be announced.</p>
+<div class="paper-actions">
+<a class="dataset" href="#papers">Call for Papers</a>
+<a href="#challenge">RAWDet-7 Challenge</a>
+<button type="button" class="openreview" disabled><span>Exploration Paper</span><small>OpenReview submissions open soon</small></button>
+<button type="button" class="openreview" disabled><span>Challenge Extended Abstract</span><small>OpenReview submissions open soon</small></button>
+</div>
 </div>
 <img class="scene" src="seattle.svg" width="900" height="630" alt="A cartoon camera in sneakers chasing Seattle's number seven bus, with the Space Needle and Mount Rainier behind it.">
 </div>
 <div class="wrap intro">
-<p>Most cameras make pictures for people. A detector trying to spot a cyclist at dusk might need something quite different from the same sensor.</p>
-<p>Our second <a href="https://sites.google.com/view/l2s-workshop/home">Learning to Sense</a> workshop brings camera designers, imaging researchers and computer vision teams together to ask which measurements matter, what we can discard and how to tell the difference.</p>
+<p>At dusk, a camera can brighten a street scene for a human viewer. Does that also help a detector spot a cyclist?</p>
+<p>The second Learning to Sense workshop brings together researchers in optics, imaging and computer vision to study how sensor design and image processing affect what a model can recognize.</p>
 </div>
 <section class="wrap" id="papers">
-<h2>Call for papers</h2>
-<p class="lead">What would you change if you could redesign the camera and the model together?</p>
-<p class="topics">At our <a href="https://sites.google.com/view/l2s-workshop/call-for-papers">first workshop at NeurIPS 2025</a>, a comparison kept coming up. One team changes the sensor, another changes the image processing, and a third changes the detector. When the cameras, data and baselines all differ, how do we tell which change helped?</p>
-<p class="topics">This year, bring us your own sensing question in an <a href="#exploration">exploration paper</a>, or tackle a shared low-bit detection task and write up your entry in a <a href="#abstracts">challenge abstract</a>.</p>
+<h2>Call for Papers</h2>
+<p class="lead">What would you change if you could design the camera and the model together?</p>
+<p class="topics">Submit an <a href="#exploration">Exploration Paper</a> on a sensing problem of your choice or enter the RAWDet-7 Challenge and describe your method in a <a href="#abstracts">Challenge Extended Abstract</a>.</p>
+<p class="topics">Both tracks require the <a href="https://cvpr.thecvf.com/Conferences/2027/AuthorGuidelines">CVPR 2027 paper format</a>. <a href="https://media.eventhosts.cc/Conferences/CVPR2027/author-kit-CVPR2027-v1-latex.zip">Download the LaTeX template (ZIP)</a>.</p>
 <div class="tracks calls">
 <article id="exploration">
 <div class="track-title">
 <svg width="69" height="76" viewBox="0 0 78 86" fill="none" stroke="#10383a" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <g transform="rotate(-8,39,43)"><path fill="#ffca3b" d="M12 14H59V78H12Z"/><path fill="white" d="M19 7H53L66 20V71H19Z"/><path fill="#93ded6" d="M53 7V20H66"/><path d="M28 52H55M28 60H45"/><path fill="#93ded6" d="M27 33Q41 17 56 33Q42 50 27 33Z"/><circle fill="#10383a" cx="42" cy="33" r="5"/><path d="M42 20V17M31 23L28 20"/></g></svg>
-<div><p>Track 1</p><h3>Exploration papers</h3></div>
+<div><p>Track 1</p><h3>Exploration Paper</h3></div>
 </div>
-<p class="review">Archival papers of up to 8 pages, double-blind review</p>
-<p><strong>Submit a research paper on a sensing problem of your choice.</strong> You can enter this track independently of the challenge. We welcome theory, experiments, hardware, datasets and carefully studied negative results.</p>
-<h4>Questions we’d like to explore</h4>
+<button type="button" class="openreview" disabled><span>Exploration Paper</span><small>OpenReview submissions open soon</small></button>
+<p class="review">Archival paper, up to 8 pages, double-blind review</p>
+<p>We welcome research on how sensors and imaging systems affect computer vision. You can submit an Exploration Paper without entering the challenge.</p>
+<h4>Research questions</h4>
 <ul>
-<li>Which optics, pixel layouts, color filters or illumination patterns help a model see what matters?</li>
-<li>When does a learned image signal processor help? When is it better to work directly with RAW measurements?</li>
-<li>How much accuracy do extra bits buy in return for their energy, storage and latency costs?</li>
-<li>Does a gain survive a change of camera, lighting or scene? What carries over from simulation to real hardware?</li>
+<li>Which optics, pixel layouts, color filters or illumination patterns improve recognition?</li>
+<li>When does a learned image processor help, and when should a model work directly with RAW measurements?</li>
+<li>How much accuracy do additional bits provide, and what do they cost in energy, storage and latency?</li>
+<li>Do gains transfer across cameras, lighting conditions and scenes, or from simulation to real hardware?</li>
 </ul>
-<p>We welcome work beyond photography, including microscopy, terahertz imaging and other sensing modalities. A well-controlled comparison in which a standard RGB camera wins can reveal where a new design loses useful information.</p>
+<p>We encourage work on microscopy, terahertz imaging and other sensing modalities. We also welcome carefully analyzed negative results.</p>
 <h4>Preparing your paper</h4>
-<p>Use the <a href="https://cvpr.thecvf.com/Conferences/2027/AuthorGuidelines">CVPR 2027 format</a>. Limit the main text, figures and tables to eight pages. Anonymize the paper and supporting material for review. Describe the sensing setup, task, baselines and evidence behind your conclusions.</p>
-<p>Reviewers will assess the scientific contribution and strength of the evidence. Accepted papers will appear in the CVPR workshop proceedings. We plan three contributed talks and a poster session in Seattle.</p>
-<p class="due"><strong>Paper deadline</strong> March 8, 2027</p>
+<p>Use the CVPR 2027 paper format and submit your paper on OpenReview. The eight-page limit includes the main text, figures and tables. Remove identifying information from the paper and supplementary material for double-blind review.</p>
+<p>Describe the sensing setup, task, baselines and evidence supporting your conclusions. Reviewers will assess the scientific contribution and the strength of the evidence. Accepted papers will appear in the CVPR workshop proceedings.</p>
+<p class="due"><strong>Exploration Paper deadline</strong> March 8, 2027</p>
 </article>
 <article id="abstracts">
 <div class="track-title">
 <svg width="74" height="76" viewBox="0 0 84 86" fill="none" stroke="#10383a" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
 <g transform="rotate(6,42,43)"><path d="M5 26V9H21M63 9H79V26M5 60V77H21M63 77H79V60" stroke="#006462" stroke-width="4"/><path fill="#ffca3b" d="M18 29Q18 19 29 19H55Q66 19 66 29V64H18Z"/><path fill="#fff" d="M24 32H60V48H24Z"/><path d="M42 32V48M35 25H49"/><path fill="#10383a" d="M23 64V69H31V64M53 64V69H61V64"/><circle cx="27" cy="56" r="2" fill="white"/><circle cx="57" cy="56" r="2" fill="white"/><path d="M37 56Q42 61 47 56"/></g></svg>
-<div><p>Track 2</p><h3>Challenge abstracts</h3></div>
+<div><p>Track 2</p><h3>Challenge Extended Abstract</h3></div>
 </div>
-<p class="review">Non-archival abstracts of 4 pages, single-blind review</p>
-<p><strong>Enter the <a href="#challenge">RAWDet-7 challenge</a> and explain your method.</strong> All teams tackle the same seven-class detection task at 4, 6 and 8 bits. What can your detector still recognize when a sensor records just 16 levels per sample?</p>
-<h4>Two submissions, one team</h4>
-<p>Enter the challenge and choose one scored entry for the final ranking. Submit a four-page extended abstract about that entry through OpenReview. In the abstract, include your <strong>team ID and registered team name</strong> exactly as they appear on your dashboard. List all authors on the submission.</p>
-<h4>What to include</h4>
+<button type="button" class="openreview" disabled><span>Challenge Extended Abstract</span><small>OpenReview submissions open soon</small></button>
+<p class="review">Non‑archival, 4 pages, single-blind review</p>
+<p>Enter the <a href="#challenge">RAWDet-7 Challenge</a> to compare object detectors on the same scenes at 4, 6 and 8 bits. Each team selects one scored entry for the final ranking.</p>
+<h4>How to submit</h4>
+<p><strong>On the <a href="team-registration.html?mode=login">team dashboard</a>,</strong> submit predictions for all three bit depths. Allow time for scoring, then freeze the entry you want us to rank. This choice is permanent.</p>
+<p><strong>On OpenReview,</strong> submit a four-page Challenge Extended Abstract in the CVPR 2027 paper format. Describe the method used for your frozen entry. List all authors. Include your <strong>team ID and registered team name</strong> in the abstract exactly as they appear on the dashboard.</p>
+<h4>What to report</h4>
 <ul>
-<li>Describe the model and preprocessing. What stays the same across depths, and what changes?</li>
-<li>List training data, pretrained weights, training settings, hardware and compute.</li>
-<li>Report AP at all three depths, the gaps to the sRGB reference and the combined score. Label local validation and official results separately.</li>
-<li>Show where the method struggles. Which objects become harder to detect as precision drops?</li>
+<li>Your model, preprocessing and any changes between bit depths.</li>
+<li>Training data, pretrained weights, training settings, hardware and computing resources.</li>
+<li>Average precision at each depth, gaps to the sRGB reference and the combined <a href="#scoring">L2S score</a>. Report local validation and official results separately.</li>
+<li>Limitations, including which objects become harder to detect as bit depth decreases.</li>
 </ul>
-<p>Reviewers will assess clarity, evidence and reproducibility. A high score alone does not determine abstract acceptance. Challenge abstracts stay out of the archival proceedings.</p>
-<p>The three highest-ranked teams that pass reproducibility checks will each give a ten-minute talk in Seattle.</p>
-<p class="due"><strong>Abstract and final entry deadline</strong> May 14, 2027</p>
+<p>Reviewers will assess clarity, evidence and reproducibility. Leaderboard rank alone does not determine acceptance. Challenge Extended Abstracts will not appear in the proceedings.</p>
+<p class="due"><strong>Challenge Extended Abstract and final entry deadline</strong> May 14, 2027</p>
 </article>
 </div>
-<p class="portal"><strong>OpenReview links are coming soon.</strong> Both deadlines are provisional and use Anywhere on Earth (UTC−12). See <a href="#dates">all dates</a>. For submission questions, contact <a href="mailto:lorena.stracke@uni-siegen.de">Lorena Stracke</a>.</p>
+<p class="portal"><strong>Paper submissions for both tracks will open soon on OpenReview.</strong> <a href="team-registration.html">Challenge registration</a> and prediction submissions are already open. The <a href="#dates">submission deadlines</a> are provisional and use Anywhere on Earth (UTC−12). For questions about paper submissions, contact <a href="mailto:lorena.stracke@uni-siegen.de">Lorena Stracke</a>.</p>
 </section>
 <div class="water">
 <section class="wrap" id="challenge">
 <div class="split">
 <div>
-<h2>RAWDet-7 challenge</h2>
-<p class="lead">Can your detector still find the bus at four bits?</p>
-<p>Detect <strong>cars, trucks, trams, people, bicycles, motorcycles and buses</strong> across cameras and lighting conditions. The same scene can give a detector 256 levels per channel at 8 bits, 64 at 6 bits or just 16 at 4 bits.</p>
-<p>Each entry covers <strong>all three bit depths</strong>. We compare your results with a fixed sRGB reference on the same scenes. The 4-bit result carries the most weight in the combined score.</p>
+<h2>RAWDet-7 Challenge</h2>
+<p class="lead">Can your detector find a bus at four bits?</p>
+<p>Detect <strong>cars, trucks, trams, people, bicycles, motorcycles and buses</strong> across cameras and lighting conditions. At 8 bits, each channel has 256 possible values. At 6 bits it has 64, and at 4 bits just 16.</p>
+<p>Each entry covers <strong>all three bit depths</strong>. We compare your results with a fixed sRGB reference on the same scenes. The 4-bit result carries the most weight in the <a href="#scoring">L2S score</a>.</p>
 <p><strong>Registration and prediction submissions are open.</strong> <a href="team-registration.html">Register a team</a> or <a href="team-registration.html?mode=login">sign in</a> to update your roster and submit predictions. We score predictions automatically and email the results to the primary contact.</p>
-<div class="downloads"><a class="dataset" href="https://huggingface.co/datasets/shashankskagnihotri/RawDet-7">Get RAWDet-7</a><a href="https://github.com/shashankskagnihotri/l2s-rawdet7">Starter kit</a><a href="https://openreview.net/pdf?id=UHTJrsYieo">Dataset paper</a><a href="https://github.com/Mishalfatima/RawDet-7">Paper code</a></div>
+<div class="downloads"><a class="dataset" href="https://huggingface.co/datasets/shashankskagnihotri/RawDet-7">Get RAWDet-7</a><a href="https://github.com/shashankskagnihotri/l2s-rawdet7">Starter kit</a><a href="https://openreview.net/forum?id=UHTJrsYieo">Dataset paper</a><a href="https://github.com/Mishalfatima/RawDet-7">Paper code</a></div>
 </div>
 <figure>
 <svg viewBox="0 0 450 250" role="img" aria-labelledby="picture caption">
@@ -132,7 +139,7 @@
 <label><input name="depth" value="6" type="radio">6 bit</label>
 <label><input name="depth" value="8" type="radio">8 bit</label>
 </fieldset>
-<figcaption id="caption"><span id="levels">Try the evening sky.</span> This drawing illustrates uniform quantization of display colors. The challenge quantizes RAW samples before color reconstruction.</figcaption>
+<figcaption id="caption"><span id="levels">Compare the sky at different bit depths.</span> This illustration reduces the number of display colors. The challenge reduces the bit depth of RAW samples before reconstructing color.</figcaption>
 </figure>
 </div>
 <details id="leaderboard" open><summary>Development leaderboard</summary>
@@ -140,7 +147,7 @@
 <div class="data" tabindex="0" role="region" aria-label="Scrollable development results">
 <table aria-label="Development leaderboard"><thead><tr><th>Place</th><th>Team</th><th>L2S</th><th>4-bit AP</th><th>6-bit AP</th><th>8-bit AP</th><th>4-bit gap</th><th>6-bit gap</th><th>8-bit gap</th><th>Method</th><th>Training data</th><th>Pretrained weights</th></tr></thead><tbody></tbody><tfoot><tr><td>Unranked</td><td>Organizer baseline</td><td>26.58</td><td>0.0738</td><td>0.1133</td><td>0.1144</td><td>0.7809</td><td>0.6635</td><td>0.6602</td><td>MM-Grounding-DINO Swin-T</td><td>RAWDet-7 training split (2025)</td><td>O365, GoldG, GRIT9M, V3Det, BERT</td></tr></tfoot></table>
 </div>
-<p><strong>Organizer baseline</strong> · MM-Grounding-DINO scored <strong>26.58 L2S</strong> on 7,313 images per depth. We used the paper’s Table 2 log + gamma checkpoints with the challenge’s fixed quantization.</p>
+<p><strong>Organizer baseline</strong> (MM-Grounding-DINO) scored <strong>26.58 L2S</strong> on 7,313 images per depth. We used the log + gamma checkpoints from Table 2 of the RAWDet-7 paper with the fixed challenge quantization.</p>
 </details>
 <details class="score-guide"><summary>How is the L2S score calculated?</summary>
 <p id="scoring"><strong>Higher L2S scores are better.</strong> Matching the sRGB reference at all three bit depths gives a score of 100. Scores can exceed 100.</p>
@@ -159,35 +166,36 @@
 <div class="rules">
 <h3>How to enter</h3>
 <ol class="steps">
+<li><div><h4>Register your team</h4>
+<p>The primary contact enters the team name and the full name, email and affiliation of each member on the <a href="team-registration.html">registration form</a>. Verify the primary email and confirm the roster to receive a permanent team ID. One ID covers all three bit depths.</p>
+<p>Use that ID and the same email address to <a href="https://huggingface.co/datasets/shashankskagnihotri/l2s-private-test-images">request the unlabeled test images</a> on Hugging Face. The organizers check each request against the team registration. Share the images only within your registered team.</p></div></li>
 <li><div><h4>Train and validate locally</h4>
-<p>Train on <strong>24,864 RAW and sRGB pairs</strong>. Use the <strong>7,688 labeled validation pairs</strong> to compare models. Hugging Face calls this split <code>test</code>. The extracted files call it <code>val</code>. Both refer to public validation.</p>
-<p>Use the starter kit’s fixed log + gamma transform for all three depths. It quantizes sensor samples before combining the green channels. Check each detector on validation images.</p></div></li>
-<li><div><h4>Register one team for all three bit depths</h4>
-<p>The primary contact fills in the <a href="team-registration.html">team registration form</a> with the team name and each member’s full name, email and affiliation. Choose a password, verify the primary email, then confirm the roster. We assign permanent IDs in registration order, starting with L2S-1.</p>
-<p>The primary contact can then <a href="https://huggingface.co/datasets/shashankskagnihotri/l2s-private-test-images">request the unlabeled test images</a> using the same email address on Hugging Face and the assigned team ID. Keep the images within your registered team.</p></div></li>
+<p>Train on <strong>24,864 RAW and sRGB pairs</strong> and compare models on <strong>7,688 labeled validation pairs</strong>. Hugging Face calls this public validation split <code>test</code>. The extracted files call it <code>val</code>. The private evaluation uses separate scenes.</p>
+<p>Use the fixed log + gamma transform in the <a href="https://github.com/shashankskagnihotri/l2s-rawdet7">starter kit</a> for training and validation. The challenge test images already include this transform. Do not apply it again.</p></div></li>
 <li><div><h4>Submit predictions</h4>
-<p>Run your detector on all 7,313 images at each bit depth. Follow the <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/SUBMISSION.md">submission guide</a> to package your three prediction files. Sign in to submit the Google Drive file link and SHA-256 from the packer. Tell us about your method, training data, pretrained weights and compute.</p></div></li>
-<li><div><h4>Choose your final entry and write it up</h4>
-<p>Each team can make <strong>up to five submissions in any rolling 30-day period</strong>. Each receipt counts even if the file is later rejected. Drafts and duplicate attempts do not count. Each slot reopens exactly 30 days after its submission. The development leaderboard shows your best score. Before the deadline, <strong>freeze one scored entry</strong>. This locks your choice and ends further uploads.</p>
-<p>Submit a <a href="#abstracts">four-page challenge abstract</a> on OpenReview. Include your team ID and registered team name in the abstract. We will check the source code, training records and reproducibility of leading entries before announcing winners.</p></div></li>
+<p>Run your detector on all 7,313 images at each bit depth. Follow the <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/SUBMISSION.md">submission guide</a> to package predictions for all three depths in one <code>predictions.zip</code>. Submit the restricted Google Drive link, SHA-256 checksum and method details on the <a href="team-registration.html?mode=login">team dashboard</a>.</p>
+<p>Each team can make <strong>up to five submissions in any rolling 30-day period</strong>. Each submission counts for 30 days from receipt, even if the file is later rejected. Drafts and duplicate attempts do not count.</p></div></li>
+<li><div><h4>Choose your final entry</h4>
+<p>Wait until the current entry is scored or rejected before submitting again or making your final choice. The development leaderboard shows your best score. To select your entry for the final ranking, choose <strong>Freeze this entry</strong> on the dashboard. This permanently ends submissions for your team.</p>
+<p>Submit a four-page <a href="#abstracts">Challenge Extended Abstract</a> on OpenReview in the CVPR 2027 paper format. Include your team ID and registered team name in the abstract. Complete both steps by the <a href="#dates">challenge deadline</a>.</p></div></li>
 </ol>
 <h3>Evaluation and results</h3>
 <details><summary>What happens during evaluation?</summary>
-<p>We score detections for the same scenes at 4, 6 and 8 bits against private annotations. The input for each detector must come from its assigned bit depth. Google Apps Script checks the queue every five minutes. Scoring can take several cycles. Check your team dashboard for the status and the number of submissions you have left.</p>
-<p>We publish your team ID, team name, method, training data and pretrained weights alongside the results. Member names, email addresses and affiliations remain private.</p></details>
+<p>We score detections for the same scenes at 4, 6 and 8 bits against private annotations. For each bit depth, use only images at that depth to generate predictions. We check for new entries every five minutes. Scoring may take several cycles. Select <strong>Refresh entries</strong> on your dashboard to see progress and your remaining submission allowance. The primary contact receives an email with the score, AP and gap at each depth, current team rank and remaining submissions.</p>
+<p>We publish your team ID, team name, method, training data and pretrained weights alongside the results. Member names, email addresses and affiliations remain private. We check the source code and training records of leading teams to verify reproducibility before announcing winners.</p></details>
 <details><summary>Which data can I use?</summary>
 <p>Use <a href="https://huggingface.co/datasets/shashankskagnihotri/RawDet-7">RAWDet-7</a> for training and validation. Declare any additional training data and pretrained weights.</p>
 <p>Do not train or tune on test scenes, search for matching images, store answers for particular scenes or substitute predictions from another bit depth.</p></details>
 <details id="history"><summary>Explore past RAWDet-7 results</summary>
-<p>These are the authors’ public validation results from the <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/tree/main/rawdet7/results">plotting data</a> and <a href="https://openreview.net/pdf?id=UHTJrsYieo">Tables 2 and 4</a>. Historical log + gamma runs learned the exponent. The challenge fixes it for every team. The <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/BENCHMARKS.md">provisional transform</a> uses gamma 0.9436816 at every depth, calibrated on public training pixels only.</p>
-<p>The Grounding CSV overlaps Table 2 in 17 places. Both sources are available for comparison. Missing AP95 values are marked n/a.</p>
+<p>These results come from public validation data. The sources are the original <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/tree/main/rawdet7/results">plotting data</a> and <a href="https://openreview.net/forum?id=UHTJrsYieo">Tables 2 and 4</a>. The published log + gamma experiments learned the exponent. The <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/BENCHMARKS.md">challenge transform</a> uses the same exponent (approximately 0.9436816) at every depth, calibrated only on public training data.</p>
+<p>The MM-Grounding-DINO CSV and Table 2 share 17 results. Select one source at a time to avoid counting them twice. An AP95 value of n/a means the source did not report it.</p>
 <form id="filters" aria-label="Historical results filters"></form>
 <p id="count" aria-live="polite"></p>
 <div class="data" tabindex="0" role="region" aria-label="Scrollable public benchmark results"><table aria-label="Historical validation AP"><thead><tr><th>Detector</th><th>Bits</th><th>AP</th><th>AP50</th><th>AP75</th><th>AP95</th><th>Mapping</th><th>Input</th><th>Training</th><th>Validation</th><th>Record</th></tr></thead><tbody id="rows"></tbody></table></div>
 <noscript>Enable JavaScript for filters or use the source links above.</noscript>
 </details>
 </div>
-<p class="status">Questions about a submission? Contact <a href="mailto:shashank.agnihotri@uni-mannheim.de">Shashank Agnihotri</a>. <a href="team-registration.html?mode=login">Sign in to submit predictions</a>.</p>
+<p class="status">Questions about the challenge or prediction files? Contact <a href="mailto:shashank.agnihotri@uni-mannheim.de">Shashank Agnihotri</a>. <a href="team-registration.html?mode=login">Sign in to submit predictions</a>.</p>
 </section>
 </div>
 <section class="wrap" id="program">
@@ -197,28 +205,28 @@
 <li><a href="https://www.mi.t.u-tokyo.ac.jp/harada/"><span class="portrait"><img src="portraits/tatsuya-harada-2026.jpg" width="156" height="156" alt="" loading="lazy" decoding="async" style="object-position:50% 19%;transform:none;transform-origin:50% 50%"></span><span class="who"><strong>Tatsuya Harada</strong><span>University of Tokyo</span><span class="subject">Vision under distribution shift</span></span></a></li>
 <li><a href="https://www.epfl.ch/labs/ivrl/people/susstrunk/"><span class="portrait"><img src="portraits/sabine-susstrunk-2025.jpg" width="156" height="156" alt="" loading="lazy" decoding="async" style="object-position:40% 50%;transform:none;transform-origin:50% 50%"></span><span class="who"><strong>Sabine Süsstrunk</strong><span>EPFL</span><span class="subject">Color, photography and visual representation</span></span></a></li>
 </ul>
-<div class="program-note"><h3>In Seattle</h3><p>Join us for three invited talks, three contributed talks and presentations by the top three verified challenge teams. We’ve set aside 75 minutes for posters and coffee, followed by a panel with audience questions and the awards. The detailed schedule will follow once our time slot is confirmed.</p></div>
+<div class="program-note"><h3>In Seattle</h3><p>The program includes three invited talks and three contributed talks. Each of the top three teams that pass the reproducibility checks will give a ten-minute talk. A 75-minute poster and coffee session will precede a panel discussion and the awards. We will publish the full schedule once the workshop time is confirmed.</p></div>
 </section>
 <section class="wrap" id="dates">
-<h2>Important dates</h2>
-<p>All dates are in 2027 and remain provisional. Deadlines use Anywhere on Earth (UTC−12).</p>
+<h2>Important dates for 2027</h2>
+<p>All deadlines are provisional and use Anywhere on Earth (UTC−12). Paper submissions for both tracks will open soon on OpenReview.</p>
 <div class="tracks">
-<div><h3>Exploration track</h3><dl class="dates">
-<dt>March 8</dt><dd>Paper submission</dd>
+<div><h3>Exploration Papers</h3><dl class="dates">
+<dt>March 8</dt><dd>Exploration Paper deadline</dd>
 <dt>March 25</dt><dd>Decisions</dd>
-<dt>March 29</dt><dd>Author metadata</dd>
-<dt>April 15</dt><dd>Camera-ready papers</dd>
+<dt>March 29</dt><dd>Author information due for accepted papers</dd>
+<dt>April 15</dt><dd>Camera-ready papers due</dd>
 </dl></div>
-<div><h3>Challenge track</h3><dl class="dates">
-<dt>January 15</dt><dd>Challenge rules</dd>
-<dt>Open now</dt><dd>Prediction submissions and development leaderboard</dd>
-<dt>May 14</dt><dd>Abstracts and final entry freeze</dd>
+<div><h3>RAWDet-7 Challenge</h3><dl class="dates">
+<dt>Open now</dt><dd><a href="team-registration.html">Team registration</a>, prediction submissions and the <a href="#leaderboard">development leaderboard</a></dd>
+<dt>January 15</dt><dd>Publication of the full challenge rules</dd>
+<dt>May 14</dt><dd>Challenge Extended Abstract deadline and final entry freeze</dd>
 <dt>May 21</dt><dd>Decisions and provisional results</dd>
 <dt>May 28</dt><dd>Reproducibility checks complete</dd>
 <dt>June 2</dt><dd>Winners announced</dd>
 </dl></div>
 </div>
-<p><strong>June 2027</strong> brings the workshop to Seattle. Date and time to be announced.</p>
+<p><strong>June 2027</strong> in Seattle. We will announce the workshop date, time and room here.</p>
 </section>
 <section class="wrap" id="people"><h2>Organizers</h2>
 <ol class="roster hosts">

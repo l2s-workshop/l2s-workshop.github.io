@@ -3,7 +3,7 @@ const names = {combined:'All sources', individual:'Per source', frcnn:'Faster R-
   gdino:'MM-Grounding-DINO', frozen:'Frozen', nikon:'NOD Nikon', sony:'NOD Sony', raod:'RAOD',
   praw:'PASCAL RAW', zurich:'Zurich', loggamma:'Log + gamma', gamma1:'One gamma', gamma2:'Two gammas',
   gamma5:'Five gammas', log:'Log', linear:'Linear', raw:'RAW', srgb:'sRGB', rggb:'RGGB'};
-const citations = {combined:'Pooled CSV',individual:'Single-source CSV',table2:'Table 2',table4:'Table 4',gdino_csv:'Grounding CSV'};
+const citations = {combined:'Pooled CSV',individual:'Single-source CSV',table2:'Table 2',table4:'Table 4',gdino_csv:'MM-Grounding-DINO CSV'};
 for (const [k,v] of Object.entries({model:'Detector', val:'Validation', method:'Mapping', bits:'Bits', source:'Record'})) {
   const label = document.createElement('label');
   label.textContent = v;

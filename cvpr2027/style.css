@@ -171,8 +171,36 @@ tr:hover td{background:#fff3cc}
  #leaderboard summary{font-size:1.15em}
  #leaderboard summary::after{font-size:.7em;line-height:1.75}
 }
+/* Keep each OpenReview button below its corresponding link. */
+.paper-actions{display:grid;grid-template-columns:1fr 1.07fr;align-items:center;gap:.75em .65em;margin-top:1.55em}
+.paper-actions a{justify-self:center}
+.paper-actions .openreview{align-self:stretch;grid-template-rows:1fr auto}
+.openreview{display:grid;place-items:center;gap:.23em;min-height:60px;padding:.55em .45em;background:#edf5f4;color:#344f50;border:1.5px solid #85a5a2;border-radius:7px 10px 6px 12px;font:inherit;line-height:1.18;opacity:1;cursor:not-allowed;text-align:center;text-wrap:balance}
+.openreview span{font-size:.87em;font-weight:770}
+.openreview small{font-size:.8rem;font-weight:560}
+.calls .openreview{align-self:flex-start;margin:.85em 0 .2em;padding-inline:1.15em}
+@media(min-width:761px) and (max-width:1160px){
+  .track-title{min-height:5.2em}
+  .paper-actions{grid-template-columns:1fr 1fr;gap:.6em .5em}
+  .paper-actions .dataset{padding:.68em .7em}
+  .paper-actions a{font-size:clamp(.895rem,1.53vw,1.04rem);text-align:center}
+  .paper-actions .openreview{padding-inline:.25em}
+  .paper-actions .openreview span{font-size:.89rem}
+}
+@media(max-width:760px){
+  .paper-actions{grid-template-columns:1fr 1fr;max-width:31em}
+  .paper-actions a{font-size:.95em;text-align:center}
+  .paper-actions .dataset{padding:.63em}
+}
+@media(max-width:380px){
+  .paper-actions{column-gap:.45em}
+  .paper-actions .openreview{padding-inline:.2em}
+  .paper-actions .openreview span{font-size:.83rem}
+  .paper-actions .openreview small{font-size:.75rem}
+  .paper-actions a{font-size:.89em}
+  .paper-actions .dataset{padding:.66em .44em}
+}
 /* Each track can be read down one column, with deadlines on the same baseline. */
-.title .downloads{margin-bottom:0}
 #papers .lead{max-width:37em}
 #papers .topics{max-width:80ch}
 #papers .calls{gap:6.5%;margin:2.5em 0 1.6em}
@@ -180,10 +208,10 @@ tr:hover td{background:#fff3cc}
 .track-title{display:flex;align-items:center;gap:15px}
 .track-title svg{flex:none}
 .track-title p{margin:0;color:var(--sea);font-weight:770;font-size:.95em}
-.track-title h3{margin:0;font:clamp(1.85rem,2.9vw,2.48rem)/1.08 Lilita,Arial,sans-serif;letter-spacing:0}
+.track-title h3{margin:0;font:clamp(1.85rem,2.65vw,2.32rem)/1.08 Lilita,Arial,sans-serif;letter-spacing:0;text-wrap:balance}
 .calls article>p,.calls li,.steps p{font-size:.985em}
 .calls article>p{margin:.5em 0}
-.calls .review{font-weight:750;color:var(--sea);padding:.55em 0;border-bottom:1px solid var(--rule)}
+.calls .review{font-weight:750;color:var(--sea);padding:.55em 0;border-bottom:1px solid var(--rule);text-wrap:balance}
 h4{font-size:1.18em;line-height:1.29;margin:.85em 0 0}
 .calls ul{margin:.6em 0 .4em;padding-left:1.18em}
 .calls li+li{margin-top:.53em}
@@ -240,7 +268,6 @@ section.support{display:flex;align-items:center;gap:clamp(2em,5vw,5em);padding:2
   .calls article+article{margin-top:2.35em}
   .track-title h3{font-size:clamp(1.67rem,6.65vw,2.13rem)}
   .calls .track-title{gap:13px}
-  .title .downloads{font-size:.98em}
   .steps li{gap:.52em}
   .steps p{margin-top:.65em}
   .roster{gap:1.65em 1em;margin:1.7em 0}

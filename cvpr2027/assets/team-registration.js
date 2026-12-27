@@ -294,14 +294,14 @@ function describe(error) {
         case "unauthenticated":
             return "Sign out, then sign back in to continue.";
         case "permission-denied":
-            return "Couldn’t access your team. Check that you verified the correct email and allow reCAPTCHA, then retry. Contact the organizers if this continues.";
+            return "We could not access your team. Check that you verified the primary contact email and that your browser allows reCAPTCHA. Try again or contact the organizers if the problem persists.";
         case "team/closed":
             return "New registrations are paused. Please check the challenge page for updates.";
         case "team/conflict":
         case "aborted":
             return "Your team changed in another tab. Reload this page before continuing.";
         default:
-            return "Couldn’t complete this request. Reload the page and try again or contact the organizers.";
+            return "We could not complete this request. Reload the page and try again or contact the organizers.";
     }
 }
 
@@ -327,7 +327,7 @@ function checkPassword(password, confirmation, status) {
         return false;
     }
     if (password !== confirmation) {
-        setStatus(status, "The two passwords don’t match.", "error");
+        setStatus(status, "The two passwords do not match.", "error");
         return false;
     }
     return true;
@@ -360,7 +360,7 @@ function signup(event) {
             if (user === auth.currentUser) setStatus(verification, "Verification email sent.", "success");
         } catch (error) {
             if (user === auth.currentUser) {
-                setStatus(verification, "Account created. We couldn’t send the email. Use Resend verification email. " + describe(error), "error");
+                setStatus(verification, "Your account is ready, but we could not send the verification email. Select “Resend verification email” to try again. " + describe(error), "error");
             }
         }
     });
@@ -380,7 +380,7 @@ function verifyAddress(resend) {
             await sendEmailVerification(context.user);
             if (isCurrentAuthContext(context)) setStatus(status, "Verification email sent.", "success");
         } else {
-            setStatus(status, "We haven’t received confirmation yet. Open the email first, then try again.", "warning");
+            setStatus(status, "We have not received confirmation yet. Follow the link in your verification email, then try again.", "warning");
         }
     });
 }
@@ -390,7 +390,7 @@ function login(event) {
     const email = normalizeEmail(elements.loginEmail.value);
     const password = elements.loginPassword.value;
     if (!isValidEmail(email) || !password) {
-        return setStatus(elements.loginStatus, "Enter your primary email and password.", "error");
+        return setStatus(elements.loginStatus, "Enter your primary contact email and password.", "error");
     }
     action(elements.loginStatus, "Signing in…", async () => {
         await signInWithEmailAndPassword(auth, email, password);
@@ -400,7 +400,7 @@ function login(event) {
 function resetPassword() {
     const email = normalizeEmail(elements.loginEmail.value);
     const status = elements.loginStatus;
-    if (!isValidEmail(email)) return setStatus(status, "Enter your primary email address first.", "error");
+    if (!isValidEmail(email)) return setStatus(status, "Enter your primary contact email first.", "error");
     action(status, "Requesting a reset…", async () => {
         await sendPasswordResetEmail(auth, email);
         setStatus(status, "If an account exists for this address, check your inbox for password reset instructions.", "success");
@@ -718,7 +718,7 @@ function renderTeam(team) {
         import("./team-submissions.js").then(({ showEntries }) => {
             if (active()) closeEntries = showEntries(context.user.uid, team.revision, active);
         }).catch(() => {
-            if (active()) byId("entry-policy").textContent = "Couldn’t load your entries. Reload the page to try again.";
+            if (active()) byId("entry-policy").textContent = "We could not load your entries. Reload the page to try again.";
         });
     }
     elements.dashboardTeamId.textContent = safeText(team.teamId);

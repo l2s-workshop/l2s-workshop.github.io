@@ -68,7 +68,7 @@ function validateTeamInput(input, { requireSubmitterConfirmation = false } = {})
     const uniqueTracks = [...new Set(tracks)];
 
     if (tracks.length < 1) {
-        errors.push({ field: "tracks", message: "Select at least one competition track." });
+        errors.push({ field: "tracks", message: "Select the RAWDet-7 track." });
     } else if (tracks.length > TRACKS.length) {
         errors.push({ field: "tracks", message: "Select the RAWDet-7 track once." });
     }
@@ -124,7 +124,7 @@ function validateTeamInput(input, { requireSubmitterConfirmation = false } = {})
             if (seenEmails.has(email)) {
                 errors.push({
                     field: `${rowPrefix}.email`,
-                    message: `This email duplicates team member ${seenEmails.get(email) + 1}.`
+                    message: `Team member ${seenEmails.get(email) + 1} already uses this email address.`
                 });
             } else {
                 seenEmails.set(email, index);
@@ -137,20 +137,20 @@ function validateTeamInput(input, { requireSubmitterConfirmation = false } = {})
     });
 
     if (members.length < 1) {
-        errors.push({ field: "members", message: "Add at least one complete team member." });
+        errors.push({ field: "members", message: "Enter the full name, email and affiliation of the primary contact." });
     }
 
     if (primaryContactEmail && !members.some((member) => member.email === primaryContactEmail)) {
         errors.push({
             field: "primaryContactEmail",
-            message: "The primary contact email must match one listed team-member email."
+            message: "Use the same email address for the primary contact and team member 1."
         });
     }
 
     if (requireSubmitterConfirmation && input?.submitterIsMember !== true) {
         errors.push({
             field: "submitterIsMember",
-            message: "Confirm that the person submitting is a listed team member."
+            message: "Confirm that you are a member of this team."
         });
     }
 
