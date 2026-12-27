@@ -12,8 +12,8 @@ import {
     updatePassword
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 import { auth, authPersistenceReady } from "./firebase-services.js";
-import { readTeam, saveTeam } from "./team-profile.js";
-import { TRACKS, isValidEmail, normalizeEmail, validateTeamInput } from "./team-validation.js";
+import { readTeam, saveTeam } from "./team-profile.js?rules=1";
+import { RULES_VERSION, TRACKS, isValidEmail, normalizeEmail, validateTeamInput } from "./team-validation.js?rules=1";
 
 const byId = id => document.getElementById(id);
 const controls = byId("team-controls");
@@ -188,6 +188,7 @@ function showTeamForm(user) {
     byId("register-team-name").value = draft?.teamName || "";
     form.querySelector('input[name="tracks"]').checked = Boolean(draft);
     byId("submitter-is-member").checked = Boolean(draft);
+    byId("accept-challenge-rules").checked = draft?.rulesAcceptedVersion === RULES_VERSION;
     resetMemberEditor(registrationMemberEditor, draft?.members || []);
     syncPrimaryEmail();
 }
@@ -815,7 +816,8 @@ function readTeamForm(form, includeConfirmation) {
         primaryContactEmail,
         tracks: [...form.querySelectorAll('input[name="tracks"]:checked')].map((input) => input.value),
         members,
-        submitterIsMember: includeConfirmation ? form.elements.submitterIsMember.checked : true
+        submitterIsMember: includeConfirmation && form.elements.submitterIsMember.checked,
+        rulesAcceptedVersion: includeConfirmation && form.elements.rulesAccepted.checked ? RULES_VERSION : null
     };
 }
 

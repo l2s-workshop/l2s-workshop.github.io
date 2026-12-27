@@ -1,3 +1,4 @@
+export const RULES_VERSION = "rawdet7-v1";
 const TRACKS = Object.freeze([
     Object.freeze({ id: "rawdet7", label: "RAWDet-7 · 4, 6 and 8 bits" })
 ]);
@@ -154,6 +155,14 @@ function validateTeamInput(input, { requireSubmitterConfirmation = false } = {})
         });
     }
 
+    const rulesAccepted = input?.rulesAcceptedVersion === RULES_VERSION;
+    if (requireSubmitterConfirmation && !rulesAccepted) {
+        errors.push({
+            field: "rulesAccepted",
+            message: "Read the Rules of the Challenge and check this box to confirm that you agree."
+        });
+    }
+
     return {
         success: errors.length === 0,
         errors,
@@ -161,7 +170,8 @@ function validateTeamInput(input, { requireSubmitterConfirmation = false } = {})
             teamName,
             primaryContactEmail,
             tracks: uniqueTracks.filter((track) => ALLOWED_TRACK_IDS.has(track)),
-            members
+            members,
+            ...(rulesAccepted ? { rulesAcceptedVersion: RULES_VERSION } : {})
         }
     };
 }

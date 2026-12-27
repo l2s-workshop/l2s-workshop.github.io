@@ -7,7 +7,7 @@ import {
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 import { db } from "./firebase-services.js";
-import { validateTeamInput } from "./team-validation.js";
+import { validateTeamInput } from "./team-validation.js?rules=1";
 
 // These document IDs match addressKey() in the workshop's Firestore rules.
 function addressKey(email) {
@@ -80,6 +80,7 @@ export async function saveTeam({ uid, email }, input, previous) {
             tx.set(doc(db, "registeredAddresses", addressKey(email)), { uid });
             tx.set(profile, {
                 number, teamName: input.teamName, primary, tracks: input.tracks,
+                rulesAcceptedVersion: input.rulesAcceptedVersion,
                 createdAt: serverTimestamp(), updatedAt: serverTimestamp(), revision: 1
             });
         }
