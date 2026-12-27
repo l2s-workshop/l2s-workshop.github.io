@@ -52,7 +52,7 @@
       status.textContent = teams.length ? 'Best entry per team. Reopen this section to refresh.' :
         'No team has a score yet.';
     } catch (error) {
-      status.textContent = 'The board is unavailable. Reopen this section to try again.';
+      status.textContent = 'Live team scores could not load. Allow Google services and reopen this section to retry. The organizer baseline is shown below.';
       console.error(error);
     } finally {
       loading = false;

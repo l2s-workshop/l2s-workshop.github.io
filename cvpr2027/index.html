@@ -138,8 +138,9 @@
 <details id="leaderboard" open><summary>Development leaderboard</summary>
 <p id="board-status" role="status">Each team’s best scored entry appears here. Scoring is being tested, so results may take longer than usual.</p>
 <div class="data" tabindex="0" role="region" aria-label="Scrollable development results">
-<table aria-label="Development leaderboard"><thead><tr><th>Place</th><th>Team</th><th>L2S</th><th>4-bit AP</th><th>6-bit AP</th><th>8-bit AP</th><th>4-bit gap</th><th>6-bit gap</th><th>8-bit gap</th><th>Method</th><th>Training data</th><th>Pretrained weights</th></tr></thead><tbody></tbody></table>
+<table aria-label="Development leaderboard"><thead><tr><th>Place</th><th>Team</th><th>L2S</th><th>4-bit AP</th><th>6-bit AP</th><th>8-bit AP</th><th>4-bit gap</th><th>6-bit gap</th><th>8-bit gap</th><th>Method</th><th>Training data</th><th>Pretrained weights</th></tr></thead><tbody></tbody><tfoot><tr><td>Unranked</td><td>Organizer baseline</td><td>26.58</td><td>0.0738</td><td>0.1133</td><td>0.1144</td><td>0.7809</td><td>0.6635</td><td>0.6602</td><td>MM-Grounding-DINO Swin-T</td><td>RAWDet-7 training split (2025)</td><td>O365, GoldG, GRIT9M, V3Det, BERT</td></tr></tfoot></table>
 </div>
+<p><strong>Organizer baseline</strong> · MM-Grounding-DINO scored <strong>26.58 L2S</strong> on 7,313 images per depth. We used the paper’s Table 2 log + gamma checkpoints with the challenge’s fixed quantization. The sRGB reference AP is 0.3366.</p>
 <p>AP is on a 0 to 1 scale. Each gap is 1 − AP / reference AP. A negative gap means a detector beat the sRGB reference. Final standings follow the entry freeze and reproducibility checks.</p>
 </details>
 <div class="rules">
