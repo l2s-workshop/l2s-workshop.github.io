@@ -45,7 +45,7 @@ if (isLocalDevelopment) {
 }
 
 // Firebase scopes its managed authentication state to the browser session.
-// Application code never writes email addresses, sign-in links or team records to Web Storage.
+// Application code never writes passwords or team records to Web Storage.
 const authPersistenceReady = setPersistence(auth, browserSessionPersistence);
 
 export {

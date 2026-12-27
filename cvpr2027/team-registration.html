@@ -7,23 +7,6 @@
 <meta name="description" content="Register or manage a team for the RAWDet-7 low-bit object detection challenge at Learning to Sense 2.0.">
 <meta name="theme-color" content="#ffffff">
 <meta name="referrer" content="no-referrer">
-<script>
-/* Remove the one-time code before loading resources. Pass only Firebase's
-   action fields in memory, never an address, redirect URL or arbitrary query. */
-(() => {
-    const query = new URLSearchParams(location.search);
-    if (location.search || location.hash) history.replaceState(null, "", location.pathname);
-    let link = null;
-    if (query.has("oobCode") || query.get("mode") === "signIn") {
-        const action = new URL(location.href);
-        for (const key of ["mode", "apiKey", "oobCode"]) {
-            if (query.getAll(key).length === 1) action.searchParams.set(key, query.get(key));
-        }
-        link = action.href;
-    }
-    document.addEventListener("DOMContentLoaded", () => window.l2sStartRegistration?.(link), { once: true });
-})();
-</script>
 <link rel="icon" href="lens.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -59,130 +42,230 @@
     <img src="assets/team-photo.svg" width="370" height="226" alt="Three smiling cameras posing for a team photo.">
 </div>
 <section id="registration-portal" aria-label="Team account" aria-busy="false">
-    <p id="registration-closed" role="status"><strong>Registration is closed.</strong> Sign-in will open here. This preview collects no details.</p>
-    <p id="region-notice" hidden>This page uses Firebase and reCAPTCHA to protect team accounts.</p>
+    <p id="registration-closed" role="status"><strong>Registration is closed.</strong> You can preview the form below. This page isn’t collecting any details.</p>
+    <p id="region-notice" hidden>This page uses Firebase and reCAPTCHA to protect team accounts. Allow <code>www.recaptcha.net</code> in your browser for security verification.</p>
     <noscript><p>JavaScript is required to register or access a team account.</p></noscript>
     <p id="portal-loading" class="form-status" role="status" aria-live="polite" hidden>Connecting to team services…</p>
     <fieldset id="team-controls" aria-label="Team registration and sign-in" disabled>
-        <section id="public-auth" aria-labelledby="login-heading">
-            <div class="sign-in-copy">
-                <h2 id="login-heading">One sign-in for your team</h2>
-                <p id="login-intro">Choose one teammate to register and manage your entry. They’ll need the team name, plus each member’s name, email and affiliation.</p>
-                <p id="returning-team">Already registered? Sign in with the same primary contact address to open your dashboard.</p>
-            </div>
-            <div class="sign-in-options">
-                <button id="google-signin" type="button">
-                    <!-- Google Identity Services, light theme, https://developers.google.com/identity/branding-guidelines -->
-                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48">
-                        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-                        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-                        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-                        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-                    </svg>
-                    <span>Sign in with Google</span>
+        <div id="public-auth">
+            <div class="auth-tabs" role="tablist" aria-label="Team account options">
+                <button class="auth-tab" id="register-tab" type="button" role="tab"
+                    aria-selected="true" aria-controls="register-tab-panel" tabindex="0">
+                    Register a team
                 </button>
-                <p id="email-alternative">or</p>
-                <form id="login-form" method="post" autocomplete="off" novalidate>
-                    <label for="login-email">Primary contact email</label>
-                    <input id="login-email" type="email" maxlength="254" autocomplete="off"
-                        spellcheck="false" autocapitalize="off" required aria-describedby="login-status">
-                    <button class="button primary" id="email-submit" type="submit">Email me a sign-in link</button>
-                    <button class="text-button" id="cancel-link" type="button" hidden>Use another sign-in method</button>
+                <button class="auth-tab" id="login-tab" type="button" role="tab"
+                    aria-selected="false" aria-controls="login-tab-panel" tabindex="-1">
+                    Sign in
+                </button>
+            </div>
+
+            <section class="auth-panel" id="register-tab-panel" role="tabpanel"
+                aria-labelledby="register-tab">
+                <p class="intro-text">Register once for your team. We’ll email a team ID and temporary password to your primary contact. Include yourself and the primary contact on the roster.</p>
+                <form id="registration-form" method="post" novalidate>
+                    <fieldset class="form-section">
+                        <legend><span class="form-step">1.</span><span>Team
+                                information</span></legend>
+                        <div class="form-grid two-fields">
+                            <div class="form-field">
+                                <label for="register-team-name">Team name <span class="required-marker"
+                                        aria-hidden="true">*</span></label>
+                                <input id="register-team-name" name="teamName" type="text" maxlength="120"
+                                    autocomplete="organization" required data-field="teamName"
+                                    aria-describedby="register-team-name-error">
+                                <span class="field-error" id="register-team-name-error"
+                                    data-field-error="teamName"></span>
+                            </div>
+                            <div class="form-field">
+                                <label for="register-primary-email">Primary contact email <span
+                                        class="required-marker" aria-hidden="true">*</span></label>
+                                <input id="register-primary-email" name="primaryContactEmail" type="email"
+                                    maxlength="254" autocomplete="email" required
+                                    data-field="primaryContactEmail"
+                                    aria-describedby="register-primary-email-help register-primary-email-error">
+                                <small id="register-primary-email-help">Use a listed member’s email. Only the primary contact can sign in.</small>
+                                <span class="field-error" id="register-primary-email-error"
+                                    data-field-error="primaryContactEmail"></span>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="form-section track-options" data-field-container="tracks"
+                        aria-describedby="register-tracks-help register-tracks-error">
+                        <legend><span class="form-step">2.</span><span>Competition track
+                                <span class="required-marker" aria-hidden="true">*</span></span>
+                        </legend>
+                        <p id="register-tracks-help" class="field-help">Each entry needs a detector for every depth.</p>
+                        <div class="checkbox-grid">
+                            <label class="track-option">
+                                <input type="checkbox" name="tracks" value="rawdet7" required>
+                                <span><strong>RAWDet-7</strong> · 4, 6 and 8 bits</span>
+                            </label>
+                        </div>
+                        <span class="field-error" id="register-tracks-error"
+                            data-field-error="tracks"></span>
+                    </fieldset>
+
+                    <fieldset class="form-section members-section" data-field-container="members"
+                        aria-describedby="register-members-help register-members-error">
+                        <legend><span class="form-step">3.</span><span>Team
+                                members</span></legend>
+                        <p id="register-members-help" class="field-help">
+                            List at least one member. You can add as many people as you need. Fill in all three fields for each person you include.
+                        </p>
+                        <div class="member-editor-toolbar">
+                            <div class="member-count-copy">
+                                <strong id="registration-member-count">3 roster slots</strong>
+                            </div>
+                            <button class="button member-add-button" id="add-registration-member"
+                                type="button"><span aria-hidden="true">+</span> Add team member</button>
+                        </div>
+                        <p class="visually-hidden" id="registration-members-announcement" role="status"
+                            aria-live="polite" aria-atomic="true"></p>
+                        <!-- A static, disabled roster remains visible without JavaScript. The
+                             account module replaces it with the interactive editor at opening. -->
+                        <div id="registration-members" class="member-slots">
+                            <fieldset class="member-slot">
+                                <legend>Team member 1 <span class="member-requirement">Required</span></legend>
+                                <div class="form-grid member-fields">
+                                    <div class="form-field">
+                                        <label for="register-member-1-fullName">Full name</label>
+                                        <input type="text" id="register-member-1-fullName" data-member-field="fullName" maxlength="120" autocomplete="off" required>
+                                    </div>
+                                    <div class="form-field">
+                                        <label for="register-member-1-email">Contact email address</label>
+                                        <input type="email" id="register-member-1-email" data-member-field="email" maxlength="254" autocomplete="off" required>
+                                    </div>
+                                    <div class="form-field">
+                                        <label for="register-member-1-affiliation">Affiliation</label>
+                                        <input type="text" id="register-member-1-affiliation" data-member-field="affiliation" maxlength="300" autocomplete="off" required>
+                                    </div>
+                                </div>
+                            </fieldset>
+                            <fieldset class="member-slot">
+                                <legend>Team member 2 <span class="member-requirement">Optional</span></legend>
+                                <div class="form-grid member-fields">
+                                    <div class="form-field">
+                                        <label for="register-member-2-fullName">Full name</label>
+                                        <input type="text" id="register-member-2-fullName" data-member-field="fullName" maxlength="120" autocomplete="off">
+                                    </div>
+                                    <div class="form-field">
+                                        <label for="register-member-2-email">Contact email address</label>
+                                        <input type="email" id="register-member-2-email" data-member-field="email" maxlength="254" autocomplete="off">
+                                    </div>
+                                    <div class="form-field">
+                                        <label for="register-member-2-affiliation">Affiliation</label>
+                                        <input type="text" id="register-member-2-affiliation" data-member-field="affiliation" maxlength="300" autocomplete="off">
+                                    </div>
+                                </div>
+                            </fieldset>
+                            <fieldset class="member-slot">
+                                <legend>Team member 3 <span class="member-requirement">Optional</span></legend>
+                                <div class="form-grid member-fields">
+                                    <div class="form-field">
+                                        <label for="register-member-3-fullName">Full name</label>
+                                        <input type="text" id="register-member-3-fullName" data-member-field="fullName" maxlength="120" autocomplete="off">
+                                    </div>
+                                    <div class="form-field">
+                                        <label for="register-member-3-email">Contact email address</label>
+                                        <input type="email" id="register-member-3-email" data-member-field="email" maxlength="254" autocomplete="off">
+                                    </div>
+                                    <div class="form-field">
+                                        <label for="register-member-3-affiliation">Affiliation</label>
+                                        <input type="text" id="register-member-3-affiliation" data-member-field="affiliation" maxlength="300" autocomplete="off">
+                                    </div>
+                                </div>
+                            </fieldset>
+                        </div>
+                        <span class="field-error" id="register-members-error"
+                            data-field-error="members"></span>
+                    </fieldset>
+
+                    <div class="registration-action-panel">
+                        <div class="confirmation-field" data-field-container="submitterIsMember">
+                            <label>
+                                <input id="submitter-is-member" name="submitterIsMember" type="checkbox"
+                                    required data-field="submitterIsMember"
+                                    aria-describedby="submitter-is-member-error">
+                                <span>I’m a member of this team. I understand that our team name, ID and track will appear on the public leaderboard. Team members’ names and contact details will stay private.</span>
+                            </label>
+                            <span class="field-error" id="submitter-is-member-error"
+                                data-field-error="submitterIsMember"></span>
+                        </div>
+
+                        <div class="registration-submit-row">
+                            <p class="form-status" id="registration-status" role="status"
+                                aria-live="polite"></p>
+                            <button class="button primary form-submit participate-cta" type="submit">Register team <span
+                                    aria-hidden="true">→</span></button>
+                        </div>
+                    </div>
                 </form>
-                <p class="form-status" role="status" id="login-status" aria-live="polite"></p>
-            </div>
-        </section>
+            </section>
 
-        <section id="registration-panel" aria-labelledby="register-heading" hidden>
-            <div class="dashboard-header">
-                <h2 id="register-heading">Register your team</h2>
-                <button class="button secondary" id="register-signout" type="button">Sign out</button>
-            </div>
-            <p class="intro-text">You’re the primary contact. Add yourself first, then everyone else on the team.</p>
-            <form id="registration-form" method="post" autocomplete="off" novalidate>
-                <fieldset class="form-section">
-                    <legend><span class="form-step">1.</span><span>Team
-                            information</span></legend>
-                    <div class="form-grid two-fields">
-                        <div class="form-field">
-                            <label for="register-team-name">Team name <span class="required-marker"
-                                    aria-hidden="true">*</span></label>
-                            <input id="register-team-name" name="teamName" type="text" maxlength="120"
-                                autocomplete="organization" required data-field="teamName"
-                                aria-describedby="register-team-name-error">
-                            <span class="field-error" id="register-team-name-error"
-                                data-field-error="teamName"></span>
-                        </div>
-                        <div class="form-field">
-                            <label for="register-primary-email">Primary contact email <span
-                                    class="required-marker" aria-hidden="true">*</span></label>
-                            <input id="register-primary-email" name="primaryContactEmail" type="email"
-                                maxlength="254" autocomplete="off" readonly aria-readonly="true"
-                                data-field="primaryContactEmail"
-                                aria-describedby="register-primary-email-help register-primary-email-error">
-                            <small id="register-primary-email-help">This is the address you used to sign in.</small>
-                            <span class="field-error" id="register-primary-email-error"
-                                data-field-error="primaryContactEmail"></span>
-                        </div>
-                    </div>
-                </fieldset>
+            <section class="auth-panel" id="login-tab-panel" role="tabpanel" aria-labelledby="login-tab"
+                hidden>
+                <div class="auth-panel-layout">
+                    <div class="narrow-form-panel login-form-panel">
 
-                <fieldset class="form-section track-options" data-field-container="tracks"
-                    aria-describedby="register-tracks-help register-tracks-error">
-                    <legend><span class="form-step">2.</span><span>Competition track
-                            <span class="required-marker" aria-hidden="true">*</span></span>
-                    </legend>
-                    <p id="register-tracks-help" class="field-help">Each entry needs a detector for every depth.</p>
-                    <div class="checkbox-grid">
-                        <label class="track-option">
-                            <input type="checkbox" name="tracks" value="rawdet7" required>
-                            <span><strong>RAWDet-7</strong> · 4, 6 and 8 bits</span>
-                        </label>
-                    </div>
-                    <span class="field-error" id="register-tracks-error"
-                        data-field-error="tracks"></span>
-                </fieldset>
-
-                <fieldset class="form-section members-section" data-field-container="members"
-                    aria-describedby="register-members-help register-members-error">
-                    <legend><span class="form-step">3.</span><span>Team
-                            members</span></legend>
-                    <p id="register-members-help" class="field-help">
-                        List at least one member. You can add as many people as you need. Fill in all three fields for each person you include.
-                    </p>
-                    <div class="member-editor-toolbar">
-                        <div class="member-count-copy">
-                            <strong id="registration-member-count">3 roster slots</strong>
-                        </div>
-                        <button class="button member-add-button" id="add-registration-member"
-                            type="button"><span aria-hidden="true">+</span> Add team member</button>
-                    </div>
-                    <p class="visually-hidden" id="registration-members-announcement" role="status"
-                        aria-live="polite" aria-atomic="true"></p>
-                    <div id="registration-members" class="member-slots"></div>
-                    <span class="field-error" id="register-members-error"
-                        data-field-error="members"></span>
-                </fieldset>
-
-                <div class="registration-action-panel">
-                    <div class="confirmation-field" data-field-container="submitterIsMember">
-                        <label>
-                            <input id="submitter-is-member" name="submitterIsMember" type="checkbox"
-                                required data-field="submitterIsMember"
-                                aria-describedby="submitter-is-member-error">
-                            <span>I’m a member of this team. I understand that our team name, ID and track will appear on the public leaderboard. Team members’ names and contact details will stay private.</span>
-                        </label>
-                        <span class="field-error" id="submitter-is-member-error"
-                            data-field-error="submitterIsMember"></span>
-                    </div>
-
-                    <div class="registration-submit-row">
-                        <p class="form-status" id="registration-status" role="status"
-                            aria-live="polite"></p>
-                        <button class="button primary form-submit participate-cta" type="submit">Register team <span
-                                aria-hidden="true">→</span></button>
+                        <h3>Team sign-in</h3>
+                        <p>Use the primary contact email and your team password. At first sign-in you’ll need to replace the temporary password from your registration email.</p>
+                        <form id="login-form" method="post" novalidate>
+                            <div class="form-field">
+                                <label for="login-email">Login email</label>
+                                <input id="login-email" name="email" type="email" maxlength="254"
+                                    autocomplete="username" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="login-password">Password</label>
+                                <input id="login-password" name="password" type="password" maxlength="128"
+                                    autocomplete="current-password" required>
+                            </div>
+                            <div class="form-actions split-actions">
+                                <button class="button primary" type="submit">Sign in <span
+                                        aria-hidden="true">→</span></button>
+                                <button class="text-button" id="forgot-password-button" type="button">Forgot
+                                    password?</button>
+                            </div>
+                            <p class="form-status" id="login-status" role="status" aria-live="polite"></p>
+                            <p class="registration-spam-notice" id="registration-spam-notice" role="note"
+                                hidden><strong>Check your spam or junk folder.</strong> The team-registration
+                                email contains your temporary password and sign-in instructions.</p>
+                        </form>
                     </div>
                 </div>
+            </section>
+        </div>
+
+        <section id="initial-password-panel" class="account-gate" aria-labelledby="initial-password-heading"
+            hidden>
+            <div class="security-callout">
+                <div>
+                    <div class="eyebrow">First sign-in</div>
+                    <h2 id="initial-password-heading">Choose a new password</h2>
+                </div>
+                <button class="button secondary compact" id="forced-signout-button" type="button">Sign
+                    out</button>
+            </div>
+            <p>
+                Before team data can be opened, replace the temporary password. After the change, you will be
+                signed out and must sign in again with the new password.
+            </p>
+            <form id="initial-password-form" class="narrow-form-panel" method="post" novalidate>
+                <div class="form-field">
+                    <label for="initial-new-password">New password</label>
+                    <input id="initial-new-password" name="newPassword" type="password" minlength="12"
+                        maxlength="128" autocomplete="new-password" required
+                        aria-describedby="initial-password-rules">
+                </div>
+                <div class="form-field">
+                    <label for="initial-confirm-password">Confirm new password</label>
+                    <input id="initial-confirm-password" name="confirmPassword" type="password"
+                        minlength="12" maxlength="128" autocomplete="new-password" required>
+                </div>
+                <p id="initial-password-rules" class="field-help">Use 12–128 characters.</p>
+                <p class="form-status" id="initial-password-status" role="status" aria-live="polite"></p>
+                <button class="button primary" type="submit">Change password and sign out</button>
             </form>
         </section>
 
@@ -269,7 +352,7 @@
                 </section>
             </div>
 
-            <form id="edit-team-form" class="edit-team-form" method="post" autocomplete="off" novalidate hidden>
+            <form id="edit-team-form" class="edit-team-form" method="post" novalidate hidden>
                 <div class="edit-form-heading">
                     <div>
                         <h3>Edit team details</h3>
@@ -347,6 +430,32 @@
                 </div>
             </form>
 
+            <section class="account-card password-card" aria-labelledby="change-password-heading">
+                <h3 id="change-password-heading">Change password</h3>
+                <p>For an ordinary password change, confirm your current password first.</p>
+                <form id="change-password-form" class="password-form" method="post" novalidate>
+                    <div class="form-grid three-fields">
+                        <div class="form-field">
+                            <label for="current-password">Current password</label>
+                            <input id="current-password" name="currentPassword" type="password"
+                                maxlength="128" autocomplete="current-password" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="new-password">New password</label>
+                            <input id="new-password" name="newPassword" type="password" minlength="12"
+                                maxlength="128" autocomplete="new-password" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="confirm-new-password">Confirm new password</label>
+                            <input id="confirm-new-password" name="confirmPassword" type="password"
+                                minlength="12" maxlength="128" autocomplete="new-password" required>
+                        </div>
+                    </div>
+                    <p class="field-help">The new password must contain 12–128 characters.</p>
+                    <p class="form-status" id="change-password-status" role="status" aria-live="polite"></p>
+                    <button class="button secondary" type="submit">Change password</button>
+                </form>
+            </section>
         </section>
     </fieldset>
 </section>

@@ -106,7 +106,7 @@
 <p class="lead">Can your detector still find the bus at four bits?</p>
 <p>Detect <strong>cars, trucks, trams, people, bicycles, motorcycles and buses</strong> across cameras and lighting conditions. The same scene can give a detector 256 levels per channel at 8 bits, 64 at 6 bits or just 16 at 4 bits.</p>
 <p>Each team submits <strong>three detectors in one ZIP</strong>, one for each bit depth. We run them on a private test set and compare each detector with a fixed sRGB reference. The 4-bit result carries the most weight in the combined score.</p>
-<p><strong>Registration and submissions are closed.</strong> You can <a href="team-registration.html">preview team sign-in</a> and start training now.</p>
+<p><strong>Registration and submissions are closed.</strong> You can <a href="team-registration.html">preview the team form</a> and start training now.</p>
 <div class="downloads"><a class="dataset" href="https://huggingface.co/datasets/shashankskagnihotri/RawDet-7">Get RAWDet-7</a><a href="https://github.com/shashankskagnihotri/l2s-rawdet7">Starter kit</a><a href="https://openreview.net/pdf?id=UHTJrsYieo">Dataset paper</a><a href="https://github.com/Mishalfatima/RawDet-7">Paper code</a></div>
 </div>
 <figure>
@@ -147,7 +147,7 @@
 <p>Train on <strong>24,864 RAW and sRGB pairs</strong>. Use the <strong>7,688 labeled validation pairs</strong> to compare models. Hugging Face calls this split <code>test</code>. The extracted files call it <code>val</code>. Both refer to public validation.</p>
 <p>Use the starter kit’s fixed log + gamma transform for all three depths. It quantizes sensor samples before combining the green channels. Check each exported model on validation images.</p></div></li>
 <li><div><h4>Register one team and submit all three models</h4>
-<p>When registration opens, one team member signs in with Google or a link sent by email and registers the whole team. The same person can return to the dashboard to get a one-hour upload token.</p>
+<p>When registration opens, list all members under one team ID. We’ll email a temporary password to the primary contact. Sign in with that email address and change the password. Once submissions open, use the dashboard to get a one-hour upload token.</p>
 <p>Package <code>4.onnx</code>, <code>6.onnx</code>, <code>8.onnx</code> and <code>metadata.json</code> together. Declare your method, training data, pretrained weights and compute. Follow the <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/SUBMISSION.md">submission guide</a> to upload the ZIP.</p></div></li>
 <li><div><h4>Choose your final entry and write it up</h4>
 <p>Each team can submit five times per calendar month (UTC−12), across all accounts. The development leaderboard shows your best score. Before the deadline, <strong>freeze one scored entry</strong>. This locks your choice and ends further uploads.</p>

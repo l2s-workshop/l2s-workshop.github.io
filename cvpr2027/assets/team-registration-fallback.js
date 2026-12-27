@@ -1,9 +1,8 @@
 // Keep the preview inert when disabled. In particular, do not load reCAPTCHA,
 // the Firebase SDK or authentication state until registration is configured.
-window.l2sStartRegistration = function startRegistration(link) {
+(function startRegistration() {
     "use strict";
 
-    delete window.l2sStartRegistration;
     const config = window.l2sRegistration;
     if (config?.enabled !== true) return;
 
@@ -36,7 +35,7 @@ window.l2sStartRegistration = function startRegistration(link) {
         }
     }
 
-    if ((!local && !production) || location.search || location.hash
+    if ((!local && !production)
         || (!local && !validEndpoint(config.registrationEndpoint))
         || (config.SUBMISSIONS_ENABLED && !validEndpoint(config.submissionSessionEndpoint))
         || fb?.projectId !== project || fb.messagingSenderId !== "953152005575"
@@ -60,10 +59,7 @@ window.l2sStartRegistration = function startRegistration(link) {
     script.src = "https://www.recaptcha.net/recaptcha/enterprise.js?render=explicit";
     script.addEventListener("error", showStartupFailure);
     script.addEventListener("load", () => {
-        import("./team-registration.js")
-            .then(module => module.startTeamRegistration(link))
-            .catch(showStartupFailure)
-            .finally(() => { link = null; });
+        import("./team-registration.js").catch(showStartupFailure);
     });
     document.head.append(script);
-};
+}());
