@@ -12,11 +12,11 @@
 <link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script defer src="edition.js"></script>
-<link rel="stylesheet" href="team.css?help=1">
-<script defer src="assets/entry-help.js?v=2"></script>
+<link rel="stylesheet" href="team.css?models=1">
+<script defer src="assets/entry-help.js?v=3"></script>
 <style>:focus-visible{outline:3px solid #b5391e;outline-offset:4px}</style>
 <script defer src="assets/firebase-config.js"></script>
-<script defer src="assets/team-registration-fallback.js?rules=1"></script>
+<script defer src="assets/team-registration-fallback.js?models=1"></script>
 </head>
 <body id="top" class="registration-page">
 <a class="skip" href="#main">Skip navigation</a>
@@ -41,6 +41,7 @@
         <p class="venue"><a href="./#challenge">RAWDet-7 challenge</a></p>
         <h1>Team registration</h1>
         <p class="lead">One team ID covers all three bit depths.</p>
+        <p>Registration is open. Model submissions are paused. The <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/SUBMISSION.md">model submission guide</a> supersedes any email instructions to upload predictions.</p>
         <a href="./#rules" target="_blank" rel="noopener">Rules of the Challenge<span class="visually-hidden"> (opens in a new tab)</span></a>
     </div>
     <img src="assets/team-photo.svg" width="370" height="226" alt="Three smiling cameras posing for a team photo.">
@@ -99,7 +100,7 @@
                         <legend><span class="form-step">2.</span><span>Competition track
                                 <span class="required-marker" aria-hidden="true">*</span></span>
                         </legend>
-                        <p id="register-tracks-help" class="field-help">Select RAWDet-7 to register for all three bit depths. Each submission must include predictions for all three.</p>
+                        <p id="register-tracks-help" class="field-help">Select RAWDet-7 to register for all three bit depths. Each bundle must include one detector per depth and a RAW quantizer.</p>
                         <div class="checkbox-grid">
                             <label class="track-option">
                                 <input type="checkbox" name="tracks" value="rawdet7" required>
@@ -241,7 +242,7 @@
                     <div class="narrow-form-panel login-form-panel">
 
                         <h3>Team sign-in</h3>
-                        <p>Use the primary contact email and password to finish registration, manage your team or submit predictions.</p>
+                        <p>Use the primary contact email and password to finish registration, manage your roster or check your entries.</p>
                         <form id="login-form" method="post" novalidate>
                             <div class="form-field">
                                 <label for="login-email">Primary contact email</label>
@@ -341,7 +342,7 @@
                     <section class="account-card" aria-labelledby="dashboard-tracks-heading">
                         <h3 id="dashboard-tracks-heading">Selected track</h3>
                         <ul id="dashboard-tracks" class="dashboard-list"></ul>
-                        <p>To <a href="https://huggingface.co/datasets/shashankskagnihotri/l2s-private-test-images">request the unlabeled test images</a>, sign in to Hugging Face with your primary contact email and enter your team ID. Share the images only with registered members of your team.</p>
+                        <p>To <a href="https://huggingface.co/datasets/shashankskagnihotri/l2s-private-test-images">request the unlabeled test images</a>, sign in to Hugging Face with your primary contact email and enter your team ID. Keep the RAW mosaics and optional baseline PNGs within your registered team. Use them for inference only.</p>
                     </section>
                     <section class="account-card" aria-labelledby="dashboard-privacy-heading">
                         <h3 id="dashboard-privacy-heading">Team privacy</h3>
@@ -372,26 +373,27 @@
                         <h3 id="submission-session-heading">RAWDet-7 entries</h3>
                         <button class="text-button" type="button" id="refresh-entries">Refresh entries</button>
                     </div>
-                    <p>Run each bit depth independently. <strong>Cross-depth information transfer results in disqualification.</strong> Keep your inference code, configurations and checkpoints for review. Read the <a href="./#rules" target="_blank" rel="noopener">Rules of the Challenge<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
+                    <p>We will apply your quantizer to the RAW samples and run each detector on its own low-bit images. <strong>Cross-depth information transfer results in disqualification.</strong> Keep your inference code, configurations and checkpoints for review. Read the <a href="./#rules" target="_blank" rel="noopener">Rules of the Challenge<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
                     <p id="entry-policy" role="status">Loading your entries…</p>
                     <p id="entry-quota" class="field-help"></p>
                     <p id="entry-status" class="form-status" role="status"></p>
                     <ol id="entry-history"></ol>
-                    <form id="prediction-form" method="post" autocomplete="off" hidden>
-                        <h4>Submit predictions</h4>
-                        <p class="intro-text">Follow the <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/SUBMISSION.md">submission guide</a> to create one <code>predictions.zip</code> for 4, 6 and 8 bits. Upload it to Google Drive using an email address on your team roster. Set general access to <strong>Restricted</strong> and share only this file with <strong id="entry-organizer"></strong> as a <strong>Viewer</strong>. Keep it unchanged and accessible until scoring finishes.</p>
+                    <form id="model-form" method="post" autocomplete="off" hidden>
+                        <h4>Submit model bundle</h4>
+                        <p class="intro-text">Follow the <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/SUBMISSION.md">submission guide</a> to build <code>models.zip</code> with three detectors (<code>4.onnx</code>, <code>6.onnx</code>, <code>8.onnx</code>), <code>quantizer.json</code> and <code>metadata.json</code>. Use the default log + gamma quantizer or export your own nondecreasing scalar lookup tables. The combined files and the ZIP must each fit within 3 GiB.</p>
+                        <p class="intro-text">Upload the ZIP to Google Drive using an email address on your team roster. Set general access to <strong>Restricted</strong> and share only this file with <strong id="entry-organizer"></strong> as a <strong>Viewer</strong>. Keep it unchanged and accessible until scoring finishes.</p>
                         <div class="form-grid two-fields">
                             <div class="entry-field">
                                 <div class="entry-heading">
                                     <label for="entry-drive">Google Drive file link or ID</label>
                                     <div class="entry-help">
                                         <div id="entry-drive-help" role="tooltip" hidden>
-                                            <p>In Drive, select <code>predictions.zip</code> and choose <strong>Share → Copy link</strong>. Paste the file link or the highlighted ID between <code>/d/</code> and <code>/view</code>. Folder links do not work.</p>
+                                            <p>In Drive, select <code>models.zip</code> and choose <strong>Share → Copy link</strong>. Paste the file link or the highlighted ID between <code>/d/</code> and <code>/view</code>. Folder links do not work.</p>
                                             <p class="help-example"><strong>Example file link</strong><code>https://drive.google.com/<wbr>file/d/<b>1AbCdEfGhIjKlMn</b>/view</code></p>
                                         </div>
                                     </div>
                                 </div>
-                                <p id="entry-drive-hint" class="field-help">Paste the link or ID for the <code>predictions.zip</code> file you uploaded.</p>
+                                <p id="entry-drive-hint" class="field-help">Paste the link or ID for the <code>models.zip</code> file you uploaded.</p>
                                 <input id="entry-drive" name="drive" aria-describedby="entry-drive-hint" required maxlength="2048" spellcheck="false" autocapitalize="off">
                             </div>
                             <div class="entry-field">
@@ -400,11 +402,11 @@
                                     <div class="entry-help">
                                         <div id="entry-sha-help" role="tooltip" hidden>
                                             <p>The checksum confirms that we received the same ZIP you created. Copy all 64 characters between <code>SHA-256</code> and the filename. If you rebuild the ZIP, upload it again and copy its new checksum.</p>
-                                            <p class="help-example"><strong>Example output (shortened)</strong><code>SHA-256 <b>8f2a…c911</b> predictions.zip</code></p>
+                                            <p class="help-example"><strong>Example output (shortened)</strong><code>SHA-256 <b>8f2a…c911</b> models.zip</code></p>
                                         </div>
                                     </div>
                                 </div>
-                                <p id="entry-sha-hint" class="field-help">Copy the 64 characters after <code>SHA-256</code> in the output of <code>prediction_zip.py</code>.</p>
+                                <p id="entry-sha-hint" class="field-help">Copy the 64 characters after <code>SHA-256</code> in the output of <code>python -m rawdet7 package</code>.</p>
                                 <input id="entry-sha" name="sha256" aria-describedby="entry-sha-hint" required minlength="64" maxlength="64" pattern="[a-fA-F0-9]{64}" spellcheck="false" autocapitalize="off">
                             </div>
                         </div>
@@ -418,6 +420,7 @@
                                     </div>
                                 </div>
                             </div>
+                            <p>Copy all four values exactly from <code>metadata.json</code>. The fields below correspond to <code>method</code>, <code>training_data</code>, <code>pretrained</code> and <code>compute</code>, in that order.</p>
                             <p>Your team ID, team name, scores, method, training data and pretrained weights are public. Keep personal details out of these fields. Only the organizers see your computing resources.</p>
                         </div>
                         <div class="form-grid two-fields">
@@ -426,8 +429,8 @@
                                     <label for="entry-method">Method</label>
                                     <div class="entry-help">
                                         <div id="entry-method-help" role="tooltip" hidden>
-                                            <p>Give the model name and the main idea behind your approach. Mention any special preprocessing or changes between bit depths. Use up to 160 characters.</p>
-                                            <p class="help-example"><strong>Example</strong>Faster R-CNN with learned gamma correction and a separate model for each bit depth.</p>
+                                            <p>Give the model name and the main idea behind your approach. Mention your quantizer and any changes between bit depths. Use up to 160 characters.</p>
+                                            <p class="help-example"><strong>Example</strong>Faster R-CNN with learned lookup tables and a separate detector for each bit depth.</p>
                                         </div>
                                     </div>
                                 </div>
@@ -474,9 +477,9 @@
                                 <input id="entry-compute" name="compute" aria-describedby="entry-compute-hint" required maxlength="400">
                             </div>
                         </div>
-                        <p class="intro-text">We check for new entries every five minutes and email the combined L2S score and AP at each bit depth to the primary contact.</p>
+                        <p class="intro-text">The organizers will evaluate each model on all 7,313 scenes at its assigned depth. Select <strong>Refresh entries</strong> to check your submission status.</p>
                         <div class="form-actions">
-                            <button type="submit" class="button primary">Submit predictions</button>
+                            <button type="submit" class="button primary">Submit model bundle</button>
                             <small>Each team can submit up to five times in any rolling 30-day period. Each submission counts for 30 days from the time of receipt, even if the file is later rejected. Drafts and duplicate attempts do not count.</small>
                         </div>
                     </form>

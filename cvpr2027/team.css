@@ -107,8 +107,8 @@ input[type="checkbox"] {flex:none;margin-top:.18em;width:1.25em;height:1.25em}
 #entry-history li {margin:1em 0;overflow-wrap:anywhere}
 #entry-history button {display:block;margin-top:.4em}
 #entry-sha {font-family:monospace}
-#prediction-form {margin-top:1.8em}
-#prediction-form .form-grid {align-items:stretch}
+#model-form {margin-top:1.8em}
+#model-form .form-grid {align-items:stretch}
 .entry-field {display:flex;flex-direction:column;min-width:0}
 .entry-field .field-help {flex:1;line-height:1.4;margin:0 0 .58em}
 .entry-heading {position:relative;display:flex;align-items:center}

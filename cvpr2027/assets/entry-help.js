@@ -1,6 +1,6 @@
-// Help is local to the form. It never submits, reads or changes a prediction.
+// Help is local to the form. It never submits, reads or changes an entry.
 (() => {
-    const form = document.getElementById("prediction-form");
+    const form = document.getElementById("model-form");
     let active = null;
     let pinned = false;
     let dismissTimer;

@@ -10,7 +10,7 @@ const drivePattern = /^[a-zA-Z0-9_-]{10,150}$/;
 const windowMs = 30 * 24 * 60 * 60 * 1000;
 const receiptTimes = state => state ? [...state.priorTimes, state.createdAt] : [];
 const labels = {
-    queued: "Queued", scoring: "Scoring", scored: "Scored",
+    inference: "Awaiting organizer evaluation", scoring: "Scoring", scored: "Scored",
     rejected: "Rejected", review: "Under organizer review"
 };
 
@@ -32,12 +32,13 @@ function status(message, state = "") {
 }
 
 export function showEntries(uid, revision, active) {
-    const form = byId("prediction-form");
+    const form = byId("model-form");
     const history = byId("entry-history");
     const refresh = byId("refresh-entries");
     const policy = byId("entry-policy");
     const organizer = byId("entry-organizer");
     const quota = byId("entry-quota");
+    const eventRef = doc(db, "challengeConfig", "rawdet7");
     const stateRef = doc(db, "submissionState", uid);
     const frozenRef = doc(db, "frozenTeams", uid);
     const entries = query(collection(db, "submissions"), where("uid", "==", uid));
@@ -64,9 +65,15 @@ export function showEntries(uid, revision, active) {
         }
     }
 
+    function modelIntakeOpen(event) {
+        return event?.open === true && event.protocol === "native-v1"
+            && event.opens.toMillis() <= Date.now() && Date.now() < event.closes.toMillis()
+            && isValidEmail(event.organizerEmail);
+    }
+
     async function load() {
         const [config, frozen, receipts, marker] = await Promise.all([
-            getDocFromServer(doc(db, "challengeConfig", "rawdet7")),
+            getDocFromServer(eventRef),
             getDocFromServer(frozenRef),
             getDocsFromServer(entries),
             getDocFromServer(stateRef)
@@ -77,8 +84,7 @@ export function showEntries(uid, revision, active) {
         const rows = receipts.docs.map(snapshot => snapshot.data())
             .sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis());
         known = new Set(rows.map(row => row.sha256));
-        const activeWindow = event?.open === true && event.opens.toMillis() <= Date.now()
-            && Date.now() < event.closes.toMillis() && isValidEmail(event.organizerEmail);
+        const activeWindow = modelIntakeOpen(event);
         const waiting = rows.some(row => !["scored", "rejected"].includes(row.status));
         const used = receiptTimes(marker.data()).map(t => Math.ceil(t.toMillis() + windowMs))
             .filter(expiry => expiry > Date.now());
@@ -96,12 +102,12 @@ export function showEntries(uid, revision, active) {
         form.hidden = !allowed || remaining === 0;
         organizer.textContent = form.hidden ? "" : event.organizerEmail;
         policy.textContent = final ? "Your final entry is frozen. No further submissions are possible."
-            : !activeWindow ? "Submissions are closed."
+            : !activeWindow ? "Model submissions are closed. You can still manage your team."
             : waiting ? "Wait for the current entry to finish before submitting or freezing another entry."
             : rows.some(row => row.status === "scored")
                 ? "Freeze one scored entry before the deadline. This choice is permanent."
                 : !remaining ? "All five submission slots are in use."
-                : "Submit your predictions for all three bit depths together.";
+                : "Submit one model bundle covering all three bit depths.";
         history.replaceChildren();
         for (const row of rows) {
             const item = document.createElement("li");
@@ -152,9 +158,9 @@ export function showEntries(uid, revision, active) {
         if (form.hidden || !visible()) return;
         const inputs = new FormData(form);
         const driveId = fileId(inputs.get("drive").trim());
-        if (!driveId) return status("Enter the Google Drive file link or ID for predictions.zip.", "error");
+        if (!driveId) return status("Enter the Google Drive file link or ID for models.zip.", "error");
         const sha256 = inputs.get("sha256").trim().toLowerCase();
-        if (!/^[0-9a-f]{64}$/.test(sha256)) return status("Enter the complete SHA-256 from the packer.", "error");
+        if (!/^[0-9a-f]{64}$/.test(sha256)) return status("Enter the complete SHA-256 from python -m rawdet7 package.", "error");
         if (known.has(sha256)) return status("This archive already has a receipt. Check its status above.", "error");
         const metadata = {
             method: inputs.get("methodName").trim(), training_data: inputs.get("training_data").trim(),
@@ -167,18 +173,22 @@ export function showEntries(uid, revision, active) {
             status("Requesting evaluation…");
             const marker = { sha256, createdAt: serverTimestamp() };
             await runTransaction(db, async tx => {
+                const config = await tx.get(eventRef);
+                if (!modelIntakeOpen(config.data()) || config.data().organizerEmail !== organizer.textContent) {
+                    throw new Error("Model intake changed");
+                }
                 const state = await tx.get(stateRef);
                 if (!visible()) throw new Error("Session ended");
                 const priorTimes = receiptTimes(state.data()).slice(-4);
                 tx.set(stateRef, { ...marker, priorTimes });
                 tx.set(doc(db, "submissions", uid + "_" + sha256), {
-                    uid, ...marker, driveId, ...metadata, revision, status: "queued"
+                    uid, ...marker, driveId, ...metadata, revision, status: "inference"
                 });
             });
             if (!visible()) return;
             form.reset();
             await load();
-            if (visible()) status("Request received. Refresh your entries to check scoring progress.", "success");
+            if (visible()) status("Request received. Refresh your entries to check evaluation progress.", "success");
         });
     }, { signal: listeners.signal });
     refresh.addEventListener("click", sync, { signal: listeners.signal });

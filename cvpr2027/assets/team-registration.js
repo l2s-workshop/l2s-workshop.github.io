@@ -716,7 +716,7 @@ function renderTeam(team) {
         const context = captureAuthContext();
         const active = () => isCurrentAuthContext(context) && currentTeam === team;
         entryPanel.hidden = false;
-        import("./team-submissions.js").then(({ showEntries }) => {
+        import("./team-submissions.js?models=1").then(({ showEntries }) => {
             if (active()) closeEntries = showEntries(context.user.uid, team.revision, active);
         }).catch(() => {
             if (active()) byId("entry-policy").textContent = "We could not load your entries. Reload the page to try again.";
