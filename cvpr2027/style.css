@@ -207,8 +207,9 @@ tr:hover td{background:#fff3cc}
 /* Keep each OpenReview button below its corresponding link. */
 .paper-actions{display:grid;grid-template-columns:1fr 1.07fr;align-items:center;gap:.75em .65em;margin-top:1.55em}
 .paper-actions a{justify-self:center}
-.paper-actions .openreview{align-self:stretch;grid-template-rows:1fr auto}
-.openreview{display:grid;place-items:center;gap:.23em;min-height:60px;padding:.55em .45em;background:#edf5f4;color:#344f50;border:1.5px solid #85a5a2;border-radius:7px 10px 6px 12px;font:inherit;line-height:1.18;opacity:1;cursor:not-allowed;text-align:center;text-wrap:balance}
+.paper-actions .openreview{place-self:stretch;grid-template-rows:1fr auto}
+.openreview{display:grid;place-items:center;gap:.23em;min-height:60px;padding:.55em .45em;background:var(--sea);color:white;border:2px solid var(--sea);border-radius:7px 10px 6px 12px;font:inherit;line-height:1.18;text-decoration:none;text-align:center;text-wrap:balance}
+.openreview:is(:hover,:focus-visible){background:var(--ink);border-color:var(--ink);color:white}
 .openreview span{font-size:.87em;font-weight:770}
 .openreview small{font-size:.8rem;font-weight:560}
 .calls .openreview{align-self:flex-start;margin:.85em 0 .2em;padding-inline:1.15em}
