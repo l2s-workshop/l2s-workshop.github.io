@@ -16,7 +16,7 @@
 <script defer src="assets/entry-help.js?paired=1"></script>
 <style>:focus-visible{outline:3px solid #b5391e;outline-offset:4px}</style>
 <script defer src="assets/firebase-config.js"></script>
-<script defer src="assets/team-registration-fallback.js?paired=2"></script>
+<script defer src="assets/team-registration-fallback.js?paired=3"></script>
 </head>
 <body id="top" class="registration-page">
 <a class="skip" href="#main">Skip navigation</a>
@@ -404,12 +404,12 @@
                                         <label for="entry-sha">SHA-256 checksum</label>
                                         <div class="entry-help">
                                             <div id="entry-sha-help" role="tooltip" hidden>
-                                                <p>The checksum identifies this exact file. Copy all 64 characters between <code>SHA-256</code> and the filename. If you rebuild your entry, upload the new files and use their new checksums.</p>
+                                                <p>Open <code>SHA256SUMS</code> next to the ZIPs in a text editor. Copy only the 64 characters for this file. You can also use the terminal output shown below. If you rebuild your entry, upload the new files and use their new checksums.</p>
                                                 <p class="help-example"><strong>Example output (shortened)</strong><code>SHA-256 <b>8f2a…c911</b> predictions.zip</code></p>
                                             </div>
                                         </div>
                                     </div>
-                                    <p id="entry-sha-hint" class="field-help">Copy the 64 characters next to <code>predictions.zip</code> in the output of <code>submit.py</code>.</p>
+                                    <p id="entry-sha-hint" class="field-help">Copy the 64 characters before <code>predictions.zip</code> in <code>SHA256SUMS</code> or use the checksum printed by <code>submit.py</code>.</p>
                                     <input id="entry-sha" name="sha256" aria-describedby="entry-sha-hint" required minlength="64" maxlength="64" pattern="[a-fA-F0-9]{64}" spellcheck="false" autocapitalize="off">
                                 </div>
                             </div>
@@ -436,12 +436,12 @@
                                         <label for="entry-reproduction-sha">SHA-256 checksum</label>
                                         <div class="entry-help">
                                             <div id="entry-reproduction-sha-help" role="tooltip" hidden>
-                                                <p>The checksum identifies this exact file. Copy all 64 characters between <code>SHA-256</code> and the filename. If you rebuild your entry, upload the new files and use their new checksums.</p>
+                                                <p>Open <code>SHA256SUMS</code> next to the ZIPs in a text editor. Copy only the 64 characters for this file. You can also use the terminal output shown below. If you rebuild your entry, upload the new files and use their new checksums.</p>
                                                 <p class="help-example"><strong>Example output (shortened)</strong><code>SHA-256 <b>de59…408c</b> reproduction.zip</code></p>
                                             </div>
                                         </div>
                                     </div>
-                                    <p id="entry-reproduction-sha-hint" class="field-help">Copy the 64 characters next to <code>reproduction.zip</code> in the output of <code>submit.py</code>.</p>
+                                    <p id="entry-reproduction-sha-hint" class="field-help">Copy the 64 characters before <code>reproduction.zip</code> in <code>SHA256SUMS</code> or use the checksum printed by <code>submit.py</code>.</p>
                                     <input id="entry-reproduction-sha" name="reproductionSha256" aria-describedby="entry-reproduction-sha-hint" required minlength="64" maxlength="64" pattern="[a-fA-F0-9]{64}" spellcheck="false" autocapitalize="off">
                                 </div>
                             </div>

@@ -2,7 +2,8 @@ import {
     collection, doc, getDocFromServer, getDocsFromServer, query, serverTimestamp,
     runTransaction, setDoc, where
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
-import { db } from "./firebase-services.js";
+import { getToken } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app-check.js";
+import { appCheck, auth, db } from "./firebase-services.js";
 import { isValidEmail } from "./team-validation.js";
 
 const byId = id => document.getElementById(id);
@@ -14,6 +15,21 @@ const labels = {
     queued: "Queued", scoring: "Scoring", scored: "Scored",
     rejected: "Rejected", review: "Under organizer review"
 };
+const received = "Entry received. Refresh your entries to check scoring progress.";
+const settingsChanged = "Submission settings changed. Refresh your entries and check the sharing address before submitting.";
+const denied = error => ["permission-denied", "unauthenticated"].includes(error.code);
+const retryable = error => denied(error) ||
+    ["unavailable", "deadline-exceeded", "aborted", "unknown", "internal"].includes(error.code);
+
+class EntryError extends Error {}
+
+function describe(error) {
+    if (error instanceof EntryError) return error.message;
+    if (denied(error) || /^(auth|appCheck)\//.test(error.code)) {
+        return "We could not verify access. Allow reCAPTCHA and select Refresh entries. If this continues, save your draft, sign out and sign in again.";
+    }
+    return "We could not confirm the request. Check your connection and select Refresh entries before trying again.";
+}
 
 function fileId(raw) {
     if (drivePattern.test(raw)) return raw;
@@ -30,6 +46,7 @@ function status(message, state = "") {
     field.dataset.state = state;
     field.setAttribute("role", state === "error" ? "alert" : "status");
     field.textContent = message;
+    if (state === "error" || state === "success") field.scrollIntoView({ block: "nearest" });
 }
 
 export function showEntries(uid, revision, active) {
@@ -40,12 +57,14 @@ export function showEntries(uid, revision, active) {
     const organizer = byId("entry-organizer");
     const quota = byId("entry-quota");
     const eventRef = doc(db, "challengeConfig", "rawdet7");
+    const teamRef = doc(db, "teamProfiles", uid);
     const stateRef = doc(db, "submissionState", uid);
     const frozenRef = doc(db, "frozenTeams", uid);
     const entries = query(collection(db, "submissions"), where("uid", "==", uid));
     const listeners = new AbortController();
     const visible = () => !listeners.signal.aborted && active();
     let known = new Set();
+    let latest;
 
     async function perform(task) {
         if (!visible() || refresh.disabled) return;
@@ -55,14 +74,34 @@ export function showEntries(uid, revision, active) {
         try {
             await task();
         } catch (error) {
-            if (visible()) status(error.code === "permission-denied"
-                ? "Access denied. Refresh your entries and check your team details and the submission window."
-                : "We could not confirm the request. Refresh your entries before trying again.", "error");
+            if (visible()) status(describe(error), "error");
         } finally {
             if (visible()) {
                 refresh.disabled = false;
                 buttons.forEach(button => { button.disabled = false; });
             }
+        }
+    }
+
+    async function recover(error) {
+        if (!visible()) return;
+        if (denied(error)) {
+            // A long-running tab can outlive either credential. Preserve the
+            // signed-in account and let the existing server rules decide access.
+            await Promise.all([
+                auth.currentUser.getIdToken(true),
+                appCheck && getToken(appCheck, true)
+            ]);
+        }
+        if (visible()) return load();
+    }
+
+    async function refreshHistory() {
+        try {
+            return await load();
+        } catch (error) {
+            if (!retryable(error)) throw error;
+            return recover(error);
         }
     }
 
@@ -82,6 +121,7 @@ export function showEntries(uid, revision, active) {
         if (!visible()) return;
         const event = config.data();
         const final = frozen.data()?.sha256;
+        latest = marker.data()?.sha256;
         const rows = receipts.docs.map(snapshot => snapshot.data())
             .sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis());
         known = new Set(rows.map(row => row.sha256));
@@ -147,28 +187,110 @@ export function showEntries(uid, revision, active) {
                         + "…)? This permanently locks both files and ends submissions for your team.")) return;
                     perform(async () => {
                         status("Freezing your entry…");
-                        await setDoc(frozenRef, { sha256: row.sha256, createdAt: serverTimestamp() });
-                        await load();
-                        if (visible()) status("Your final entry is frozen.", "success");
+                        try {
+                            await setDoc(frozenRef, { sha256: row.sha256, createdAt: serverTimestamp() });
+                        } catch (error) {
+                            // Never replay an irreversible decision.
+                            if (!retryable(error)) throw error;
+                            const current = await recover(error);
+                            if (!visible()) return;
+                            if (current.final !== row.sha256) throw error;
+                            status("Your final entry is frozen.", "success");
+                            return;
+                        }
+                        await confirmed("Your final entry is frozen.");
                     });
                 });
                 item.append(freeze);
             }
             history.append(item);
         }
+        return { rows, final };
+    }
+
+    // The write is durable even if the subsequent history read fails.
+    async function confirmed(message, success = message) {
+        if (!visible()) return;
+        form.hidden = true;
+        form.reset();
+        history.querySelectorAll("button").forEach(button => button.remove());
+        policy.textContent = "Refreshing entries…";
+        try {
+            await refreshHistory();
+        } catch (error) {
+            if (!visible()) return;
+            policy.textContent = "The entry history is out of date.";
+            const advice = denied(error) ? " Check your sign-in and allow reCAPTCHA." : "";
+            status(message + " We could not refresh the list." + advice + " Select Refresh entries to see the result.", "success");
+            return;
+        }
+        if (visible()) status(success, "success");
+    }
+
+    async function submitEntry(entry) {
+        const address = organizer.textContent;
+        const prior = latest;
+        const receipt = doc(db, "submissions", uid + "_" + entry.sha256);
+        // One explicit retry at most, always with the same receipt ID and draft.
+        // Reconcile against server history before retrying an ambiguous write.
+        for (let attempt = 0; attempt < 2 && visible(); attempt++) {
+            try {
+                await runTransaction(db, async tx => {
+                    const team = await tx.get(teamRef);
+                    if (team.data()?.revision !== revision) {
+                        throw new EntryError("Your team details changed. Save your draft, reload the page and review the current roster before submitting.");
+                    }
+                    const config = await tx.get(eventRef);
+                    if (!submissionsOpen(config.data()) || config.data().organizerEmail !== address) {
+                        throw new EntryError(settingsChanged);
+                    }
+                    const state = await tx.get(stateRef);
+                    const frozen = await tx.get(frozenRef);
+                    if (!visible()) throw new EntryError("Session ended.");
+                    if (frozen.exists() || state.data()?.sha256 !== prior) {
+                        throw new EntryError("Your entry history changed. Select Refresh entries and check your latest receipt.");
+                    }
+                    const marker = { sha256: entry.sha256, createdAt: serverTimestamp() };
+                    tx.set(stateRef, { ...marker, priorTimes: receiptTimes(state.data()).slice(-4) });
+                    tx.set(receipt, { ...entry, ...marker, status: "queued" });
+                }, { maxAttempts: 1 });
+            } catch (error) {
+                if (!visible() || !retryable(error)) throw error;
+                status("Checking whether your entry was received…");
+                const current = await (attempt === 0 ? recover(error) : load());
+                if (!visible()) return;
+                const saved = current.rows.find(row => row.sha256 === entry.sha256);
+                if (saved) {
+                    if (!Object.keys(entry).every(key => saved[key] === entry[key])
+                        || saved.reviewComment !== entry.reviewComment) {
+                        throw new EntryError("These predictions already have a receipt with different submission details. Check the existing entry above.");
+                    }
+                    form.reset();
+                    status(received, "success");
+                    return;
+                }
+                if (form.hidden || prior !== latest) throw new EntryError("Check your updated entry history and submission limits before trying again.");
+                if (organizer.textContent !== address) throw new EntryError(settingsChanged);
+                if (attempt === 1) throw error;
+                status("No receipt found. Retrying once…");
+                continue;
+            }
+            await confirmed("Entry received.", received);
+            return;
+        }
     }
 
     function sync() {
         perform(async () => {
             status("Refreshing entries…");
-            await load();
+            await refreshHistory();
             if (visible()) status("");
         });
     }
 
     form.addEventListener("submit", event => {
         event.preventDefault();
-        if (form.hidden || !visible()) return;
+        if (form.hidden || refresh.disabled || !visible()) return;
         const inputs = new FormData(form);
         const driveId = fileId(inputs.get("drive").trim());
         if (!driveId) return status("Enter the Google Drive file link or ID for predictions.zip.", "error");
@@ -196,33 +318,22 @@ export function showEntries(uid, revision, active) {
         const reviewComment = comment.trim();
         perform(async () => {
             status("Submitting your entry…");
-            const marker = { sha256, createdAt: serverTimestamp() };
-            await runTransaction(db, async tx => {
-                const config = await tx.get(eventRef);
-                if (!submissionsOpen(config.data()) || config.data().organizerEmail !== organizer.textContent) {
-                    throw new Error("Submission settings changed");
-                }
-                const state = await tx.get(stateRef);
-                if (!visible()) throw new Error("Session ended");
-                const priorTimes = receiptTimes(state.data()).slice(-4);
-                tx.set(stateRef, { ...marker, priorTimes });
-                tx.set(doc(db, "submissions", uid + "_" + sha256), {
-                    uid, ...marker, driveId, reproductionDriveId, reproductionSha256,
-                    ...metadata, ...(reviewComment ? { reviewComment } : {}),
-                    revision, status: "queued"
+            form.inert = true;
+            try {
+                await submitEntry({
+                    uid, sha256, driveId, reproductionDriveId, reproductionSha256,
+                    ...metadata, ...(reviewComment ? { reviewComment } : {}), revision
                 });
-            });
-            if (!visible()) return;
-            await load();
-            if (!visible()) return;
-            form.reset();
-            status("Entry received. Refresh your entries to check scoring progress.", "success");
+            } finally {
+                if (visible()) form.inert = false;
+            }
         });
     }, { signal: listeners.signal });
     refresh.addEventListener("click", sync, { signal: listeners.signal });
     sync();
     return () => {
         listeners.abort();
+        form.inert = false;
         form.reset();
         form.hidden = true;
         form.querySelector('button[type="submit"]').disabled = false;
