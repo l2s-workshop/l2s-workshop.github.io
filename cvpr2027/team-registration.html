@@ -16,7 +16,7 @@
 <script defer src="assets/entry-help.js?paired=1"></script>
 <style>:focus-visible{outline:3px solid #b5391e;outline-offset:4px}</style>
 <script defer src="assets/firebase-config.js"></script>
-<script defer src="assets/team-registration-fallback.js?paired=3"></script>
+<script defer src="assets/team-registration-fallback.js?paired=4"></script>
 </head>
 <body id="top" class="registration-page">
 <a class="skip" href="#main">Skip navigation</a>
@@ -404,13 +404,14 @@
                                         <label for="entry-sha">SHA-256 checksum</label>
                                         <div class="entry-help">
                                             <div id="entry-sha-help" role="tooltip" hidden>
-                                                <p>Open <code>SHA256SUMS</code> next to the ZIPs in a text editor. Copy only the 64 characters for this file. You can also use the terminal output shown below. If you rebuild your entry, upload the new files and use their new checksums.</p>
+                                                <p>Open <code>SHA256SUMS</code> next to your ZIPs and paste both lines into either checksum field. The form matches the filenames. To replace a different pair, clear both fields first. You can also paste one full line from <code>submit.py</code>.</p>
                                                 <p class="help-example"><strong>Example output (shortened)</strong><code>SHA-256 <b>8f2a…c911</b> predictions.zip</code></p>
                                             </div>
                                         </div>
                                     </div>
-                                    <p id="entry-sha-hint" class="field-help">Copy the 64 characters before <code>predictions.zip</code> in <code>SHA256SUMS</code> or use the checksum printed by <code>submit.py</code>.</p>
-                                    <input id="entry-sha" name="sha256" aria-describedby="entry-sha-hint" required minlength="64" maxlength="64" pattern="[a-fA-F0-9]{64}" spellcheck="false" autocapitalize="off">
+                                    <p id="entry-sha-hint" class="field-help">Paste the hash or full line for <code>predictions.zip</code>. Paste both lines of <code>SHA256SUMS</code> to fill both fields.</p>
+                                    <input id="entry-sha" name="sha256" aria-describedby="entry-sha-hint entry-sha-note" required pattern="[a-fA-F0-9]{64}" spellcheck="false" autocapitalize="off">
+                                    <small id="entry-sha-note" role="status" hidden></small>
                                 </div>
                             </div>
                         </fieldset>
@@ -436,13 +437,14 @@
                                         <label for="entry-reproduction-sha">SHA-256 checksum</label>
                                         <div class="entry-help">
                                             <div id="entry-reproduction-sha-help" role="tooltip" hidden>
-                                                <p>Open <code>SHA256SUMS</code> next to the ZIPs in a text editor. Copy only the 64 characters for this file. You can also use the terminal output shown below. If you rebuild your entry, upload the new files and use their new checksums.</p>
+                                                <p>Open <code>SHA256SUMS</code> next to your ZIPs and paste both lines into either checksum field. The form matches the filenames. To replace a different pair, clear both fields first. You can also paste one full line from <code>submit.py</code>.</p>
                                                 <p class="help-example"><strong>Example output (shortened)</strong><code>SHA-256 <b>de59…408c</b> reproduction.zip</code></p>
                                             </div>
                                         </div>
                                     </div>
-                                    <p id="entry-reproduction-sha-hint" class="field-help">Copy the 64 characters before <code>reproduction.zip</code> in <code>SHA256SUMS</code> or use the checksum printed by <code>submit.py</code>.</p>
-                                    <input id="entry-reproduction-sha" name="reproductionSha256" aria-describedby="entry-reproduction-sha-hint" required minlength="64" maxlength="64" pattern="[a-fA-F0-9]{64}" spellcheck="false" autocapitalize="off">
+                                    <p id="entry-reproduction-sha-hint" class="field-help">Paste the hash or full line for <code>reproduction.zip</code>. Paste both lines of <code>SHA256SUMS</code> to fill both fields.</p>
+                                    <input id="entry-reproduction-sha" name="reproductionSha256" aria-describedby="entry-reproduction-sha-hint entry-reproduction-sha-note" required pattern="[a-fA-F0-9]{64}" spellcheck="false" autocapitalize="off">
+                                    <small id="entry-reproduction-sha-note" role="status" hidden></small>
                                 </div>
                             </div>
                         </fieldset>

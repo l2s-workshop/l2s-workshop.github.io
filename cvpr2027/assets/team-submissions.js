@@ -4,6 +4,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 import { getToken } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app-check.js";
 import { appCheck, auth, db } from "./firebase-services.js";
+import { bindChecksums } from "./team-checksums.js";
 import { isValidEmail } from "./team-validation.js";
 
 const byId = id => document.getElementById(id);
@@ -62,6 +63,7 @@ export function showEntries(uid, revision, active) {
     const frozenRef = doc(db, "frozenTeams", uid);
     const entries = query(collection(db, "submissions"), where("uid", "==", uid));
     const listeners = new AbortController();
+    bindChecksums(form, listeners.signal);
     const visible = () => !listeners.signal.aborted && active();
     let known = new Set();
     let latest;

@@ -42,7 +42,7 @@
     window.setTimeout(showStartupFailure, 15000);
 
     if (local) {
-        import("./team-registration.js?paired=3").catch(showStartupFailure);
+        import("./team-registration.js?paired=4").catch(showStartupFailure);
         return;
     }
     // The recaptcha.net endpoint must load before Firebase App Check starts.
@@ -50,7 +50,7 @@
     script.src = "https://www.recaptcha.net/recaptcha/enterprise.js?render=explicit";
     script.addEventListener("error", showStartupFailure);
     script.addEventListener("load", () => {
-        import("./team-registration.js?paired=3").catch(showStartupFailure);
+        import("./team-registration.js?paired=4").catch(showStartupFailure);
     });
     document.head.append(script);
 }());
