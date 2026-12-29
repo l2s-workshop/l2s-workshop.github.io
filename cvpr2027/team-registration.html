@@ -12,11 +12,11 @@
 <link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script defer src="edition.js"></script>
-<link rel="stylesheet" href="team.css?models=1">
-<script defer src="assets/entry-help.js?v=3"></script>
+<link rel="stylesheet" href="team.css?paired=1">
+<script defer src="assets/entry-help.js?paired=1"></script>
 <style>:focus-visible{outline:3px solid #b5391e;outline-offset:4px}</style>
 <script defer src="assets/firebase-config.js"></script>
-<script defer src="assets/team-registration-fallback.js?models=1"></script>
+<script defer src="assets/team-registration-fallback.js?paired=1"></script>
 </head>
 <body id="top" class="registration-page">
 <a class="skip" href="#main">Skip navigation</a>
@@ -41,7 +41,7 @@
         <p class="venue"><a href="./#challenge">RAWDet-7 challenge</a></p>
         <h1>Team registration</h1>
         <p class="lead">One team ID covers all three bit depths.</p>
-        <p>Registration is open. Model submissions are paused. The <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/SUBMISSION.md">model submission guide</a> supersedes any email instructions to upload predictions.</p>
+        <p>Sign in to check whether submissions are open. Follow the <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/SUBMISSION.md">submission guide</a> to prepare your predictions and the code and weights that produced them.</p>
         <a href="./#rules" target="_blank" rel="noopener">Rules of the Challenge<span class="visually-hidden"> (opens in a new tab)</span></a>
     </div>
     <img src="assets/team-photo.svg" width="370" height="226" alt="Three smiling cameras posing for a team photo.">
@@ -100,7 +100,7 @@
                         <legend><span class="form-step">2.</span><span>Competition track
                                 <span class="required-marker" aria-hidden="true">*</span></span>
                         </legend>
-                        <p id="register-tracks-help" class="field-help">Select RAWDet-7 to register for all three bit depths. Each bundle must include one detector per depth and a RAW quantizer.</p>
+                        <p id="register-tracks-help" class="field-help">Select RAWDet-7 to register for all three bit depths. Each entry requires predictions and the matching code and model weights for all three depths.</p>
                         <div class="checkbox-grid">
                             <label class="track-option">
                                 <input type="checkbox" name="tracks" value="rawdet7" required>
@@ -373,43 +373,79 @@
                         <h3 id="submission-session-heading">RAWDet-7 entries</h3>
                         <button class="text-button" type="button" id="refresh-entries">Refresh entries</button>
                     </div>
-                    <p>We will apply your quantizer to the RAW samples and run each detector on its own low-bit images. <strong>Cross-depth information transfer results in disqualification.</strong> Keep your inference code, configurations and checkpoints for review. Read the <a href="./#rules" target="_blank" rel="noopener">Rules of the Challenge<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
+                    <p>Run inference at 4, 6 and 8 bits separately. Each detector may see only its assigned low-bit images. <strong>Cross-depth information transfer results in disqualification.</strong> Read the <a href="./#rules" target="_blank" rel="noopener">Rules of the Challenge<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
                     <p id="entry-policy" role="status">Loading your entries…</p>
                     <p id="entry-quota" class="field-help"></p>
                     <p id="entry-status" class="form-status" role="status"></p>
                     <ol id="entry-history"></ol>
-                    <form id="model-form" method="post" autocomplete="off" hidden>
-                        <h4>Submit model bundle</h4>
-                        <p class="intro-text">Follow the <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/SUBMISSION.md">submission guide</a> to build <code>models.zip</code> with three detectors (<code>4.onnx</code>, <code>6.onnx</code>, <code>8.onnx</code>), <code>quantizer.json</code> and <code>metadata.json</code>. Use the default log + gamma quantizer or export your own nondecreasing scalar lookup tables. The combined files and the ZIP must each fit within 3 GiB.</p>
-                        <p class="intro-text">Upload the ZIP to Google Drive using an email address on your team roster. Set general access to <strong>Restricted</strong> and share only this file with <strong id="entry-organizer"></strong> as a <strong>Viewer</strong>. Keep it unchanged and accessible until scoring finishes.</p>
-                        <div class="form-grid two-fields">
-                            <div class="entry-field">
-                                <div class="entry-heading">
-                                    <label for="entry-drive">Google Drive file link or ID</label>
-                                    <div class="entry-help">
-                                        <div id="entry-drive-help" role="tooltip" hidden>
-                                            <p>In Drive, select <code>models.zip</code> and choose <strong>Share → Copy link</strong>. Paste the file link or the highlighted ID between <code>/d/</code> and <code>/view</code>. Folder links do not work.</p>
-                                            <p class="help-example"><strong>Example file link</strong><code>https://drive.google.com/<wbr>file/d/<b>1AbCdEfGhIjKlMn</b>/view</code></p>
+                    <form id="entry-form" method="post" autocomplete="off" hidden>
+                        <h4>Submit predictions and code</h4>
+                        <p class="intro-text">Follow the <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/SUBMISSION.md">submission guide</a> to create two ZIP files with <code>submit.py</code>. Together they count as one entry. We score your predictions automatically against private annotations. We keep both files privately so we can reproduce this entry later.</p>
+                        <p class="intro-text">Upload both files to Google Drive using an email address on your team roster. Set general access to <strong>Restricted</strong>. Share each file with <strong id="entry-organizer"></strong> as a <strong>Viewer</strong> and allow downloading and copying. Keep both files unchanged and accessible through the final checks.</p>
+                        <fieldset class="entry-archive">
+                            <legend>1. predictions.zip</legend>
+                            <p>Include all 7,313 image IDs at each depth, even for images with no detections. The ZIP must be at most 3 GiB.</p>
+                            <div class="form-grid two-fields">
+                                <div class="entry-field">
+                                    <div class="entry-heading">
+                                        <label for="entry-drive">Google Drive file link or ID</label>
+                                        <div class="entry-help">
+                                            <div id="entry-drive-help" role="tooltip" hidden>
+                                                <p>In Drive, select <code>predictions.zip</code> and choose <strong>Share → Copy link</strong>. Paste the file link or the highlighted ID between <code>/d/</code> and <code>/view</code>. Folder links do not work.</p>
+                                                <p class="help-example"><strong>Example file link</strong><code>https://drive.google.com/<wbr>file/d/<b>1AbCdEfGhIjKlMn</b>/view</code></p>
+                                            </div>
                                         </div>
                                     </div>
+                                    <p id="entry-drive-hint" class="field-help">Paste the link or ID for the <code>predictions.zip</code> file you uploaded.</p>
+                                    <input id="entry-drive" name="drive" aria-describedby="entry-drive-hint" required maxlength="2048" spellcheck="false" autocapitalize="off">
                                 </div>
-                                <p id="entry-drive-hint" class="field-help">Paste the link or ID for the <code>models.zip</code> file you uploaded.</p>
-                                <input id="entry-drive" name="drive" aria-describedby="entry-drive-hint" required maxlength="2048" spellcheck="false" autocapitalize="off">
-                            </div>
-                            <div class="entry-field">
-                                <div class="entry-heading">
-                                    <label for="entry-sha">SHA-256 checksum</label>
-                                    <div class="entry-help">
-                                        <div id="entry-sha-help" role="tooltip" hidden>
-                                            <p>The checksum confirms that we received the same ZIP you created. Copy all 64 characters between <code>SHA-256</code> and the filename. If you rebuild the ZIP, upload it again and copy its new checksum.</p>
-                                            <p class="help-example"><strong>Example output (shortened)</strong><code>SHA-256 <b>8f2a…c911</b> models.zip</code></p>
+                                <div class="entry-field">
+                                    <div class="entry-heading">
+                                        <label for="entry-sha">SHA-256 checksum</label>
+                                        <div class="entry-help">
+                                            <div id="entry-sha-help" role="tooltip" hidden>
+                                                <p>The checksum identifies this exact file. Copy all 64 characters between <code>SHA-256</code> and the filename. If you rebuild your entry, upload the new files and use their new checksums.</p>
+                                                <p class="help-example"><strong>Example output (shortened)</strong><code>SHA-256 <b>8f2a…c911</b> predictions.zip</code></p>
+                                            </div>
                                         </div>
                                     </div>
+                                    <p id="entry-sha-hint" class="field-help">Copy the 64 characters next to <code>predictions.zip</code> in the output of <code>submit.py</code>.</p>
+                                    <input id="entry-sha" name="sha256" aria-describedby="entry-sha-hint" required minlength="64" maxlength="64" pattern="[a-fA-F0-9]{64}" spellcheck="false" autocapitalize="off">
                                 </div>
-                                <p id="entry-sha-hint" class="field-help">Copy the 64 characters after <code>SHA-256</code> in the output of <code>python -m rawdet7 package</code>.</p>
-                                <input id="entry-sha" name="sha256" aria-describedby="entry-sha-hint" required minlength="64" maxlength="64" pattern="[a-fA-F0-9]{64}" spellcheck="false" autocapitalize="off">
                             </div>
-                        </div>
+                        </fieldset>
+                        <fieldset class="entry-archive">
+                            <legend>2. reproduction.zip</legend>
+                            <p>Include the exact source code, model weights, quantizer and settings for all three depths, plus the environment and commands needed to reproduce these predictions. Exclude images and credentials.</p>
+                            <div class="form-grid two-fields">
+                                <div class="entry-field">
+                                    <div class="entry-heading">
+                                        <label for="entry-reproduction-drive">Google Drive file link or ID</label>
+                                        <div class="entry-help">
+                                            <div id="entry-reproduction-drive-help" role="tooltip" hidden>
+                                                <p>In Drive, select <code>reproduction.zip</code> and choose <strong>Share → Copy link</strong>. Paste the file link or the highlighted ID between <code>/d/</code> and <code>/view</code>. Folder links do not work.</p>
+                                                <p class="help-example"><strong>Example file link</strong><code>https://drive.google.com/<wbr>file/d/<b>2OpQrStUvWxYzAb</b>/view</code></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p id="entry-reproduction-drive-hint" class="field-help">Paste the link or ID for the <code>reproduction.zip</code> file you uploaded.</p>
+                                    <input id="entry-reproduction-drive" name="reproductionDriveId" aria-describedby="entry-reproduction-drive-hint" required maxlength="2048" spellcheck="false" autocapitalize="off">
+                                </div>
+                                <div class="entry-field">
+                                    <div class="entry-heading">
+                                        <label for="entry-reproduction-sha">SHA-256 checksum</label>
+                                        <div class="entry-help">
+                                            <div id="entry-reproduction-sha-help" role="tooltip" hidden>
+                                                <p>The checksum identifies this exact file. Copy all 64 characters between <code>SHA-256</code> and the filename. If you rebuild your entry, upload the new files and use their new checksums.</p>
+                                                <p class="help-example"><strong>Example output (shortened)</strong><code>SHA-256 <b>de59…408c</b> reproduction.zip</code></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p id="entry-reproduction-sha-hint" class="field-help">Copy the 64 characters next to <code>reproduction.zip</code> in the output of <code>submit.py</code>.</p>
+                                    <input id="entry-reproduction-sha" name="reproductionSha256" aria-describedby="entry-reproduction-sha-hint" required minlength="64" maxlength="64" pattern="[a-fA-F0-9]{64}" spellcheck="false" autocapitalize="off">
+                                </div>
+                            </div>
+                        </fieldset>
                         <div class="entry-visibility">
                             <div class="entry-heading">
                                 <h4>Public leaderboard</h4>
@@ -420,7 +456,6 @@
                                     </div>
                                 </div>
                             </div>
-                            <p>Copy all four values exactly from <code>metadata.json</code>. The fields below correspond to <code>method</code>, <code>training_data</code>, <code>pretrained</code> and <code>compute</code>, in that order.</p>
                             <p>Your team ID, team name, scores, method, training data and pretrained weights are public. Keep personal details out of these fields. Only the organizers see your computing resources.</p>
                         </div>
                         <div class="form-grid two-fields">
@@ -477,10 +512,10 @@
                                 <input id="entry-compute" name="compute" aria-describedby="entry-compute-hint" required maxlength="400">
                             </div>
                         </div>
-                        <p class="intro-text">The organizers will evaluate each model on all 7,313 scenes at its assigned depth. Select <strong>Refresh entries</strong> to check your submission status.</p>
+                        <p class="intro-text">We check for new entries every five minutes and email the results to the primary contact. Select <strong>Refresh entries</strong> to check progress.</p>
                         <div class="form-actions">
-                            <button type="submit" class="button primary">Submit model bundle</button>
-                            <small>Each team can submit up to five times in any rolling 30-day period. Each submission counts for 30 days from the time of receipt, even if the file is later rejected. Drafts and duplicate attempts do not count.</small>
+                            <button type="submit" class="button primary">Submit entry</button>
+                            <small>Each team can submit up to five times in any rolling 30-day period. Each submission counts for 30 days from the time of receipt, even if we reject the entry. Drafts and repeat attempts with the same predictions checksum do not count.</small>
                         </div>
                     </form>
                 </section>

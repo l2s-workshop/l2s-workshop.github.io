@@ -1,6 +1,6 @@
 // Help is local to the form. It never submits, reads or changes an entry.
 (() => {
-    const form = document.getElementById("model-form");
+    const form = document.getElementById("entry-form");
     let active = null;
     let pinned = false;
     let dismissTimer;

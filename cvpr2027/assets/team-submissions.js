@@ -7,10 +7,11 @@ import { isValidEmail } from "./team-validation.js";
 
 const byId = id => document.getElementById(id);
 const drivePattern = /^[a-zA-Z0-9_-]{10,150}$/;
+const checksumPattern = /^[0-9a-f]{64}$/;
 const windowMs = 30 * 24 * 60 * 60 * 1000;
 const receiptTimes = state => state ? [...state.priorTimes, state.createdAt] : [];
 const labels = {
-    inference: "Awaiting organizer evaluation", scoring: "Scoring", scored: "Scored",
+    queued: "Queued", scoring: "Scoring", scored: "Scored",
     rejected: "Rejected", review: "Under organizer review"
 };
 
@@ -32,7 +33,7 @@ function status(message, state = "") {
 }
 
 export function showEntries(uid, revision, active) {
-    const form = byId("model-form");
+    const form = byId("entry-form");
     const history = byId("entry-history");
     const refresh = byId("refresh-entries");
     const policy = byId("entry-policy");
@@ -65,8 +66,8 @@ export function showEntries(uid, revision, active) {
         }
     }
 
-    function modelIntakeOpen(event) {
-        return event?.open === true && event.protocol === "native-v1"
+    function submissionsOpen(event) {
+        return event?.open === true && event.protocol === "paired-v1"
             && event.opens.toMillis() <= Date.now() && Date.now() < event.closes.toMillis()
             && isValidEmail(event.organizerEmail);
     }
@@ -84,7 +85,7 @@ export function showEntries(uid, revision, active) {
         const rows = receipts.docs.map(snapshot => snapshot.data())
             .sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis());
         known = new Set(rows.map(row => row.sha256));
-        const activeWindow = modelIntakeOpen(event);
+        const activeWindow = submissionsOpen(event);
         const waiting = rows.some(row => !["scored", "rejected"].includes(row.status));
         const used = receiptTimes(marker.data()).map(t => Math.ceil(t.toMillis() + windowMs))
             .filter(expiry => expiry > Date.now());
@@ -102,12 +103,12 @@ export function showEntries(uid, revision, active) {
         form.hidden = !allowed || remaining === 0;
         organizer.textContent = form.hidden ? "" : event.organizerEmail;
         policy.textContent = final ? "Your final entry is frozen. No further submissions are possible."
-            : !activeWindow ? "Model submissions are closed. You can still manage your team."
+            : !activeWindow ? "Submissions are closed. You can still manage your team."
             : waiting ? "Wait for the current entry to finish before submitting or freezing another entry."
             : rows.some(row => row.status === "scored")
                 ? "Freeze one scored entry before the deadline. This choice is permanent."
                 : !remaining ? "All five submission slots are in use."
-                : "Submit one model bundle covering all three bit depths.";
+                : "Submit both ZIP files together for all three bit depths.";
         history.replaceChildren();
         for (const row of rows) {
             const item = document.createElement("li");
@@ -116,8 +117,14 @@ export function showEntries(uid, revision, active) {
             const score = row.status === "scored" && Number.isFinite(row.score)
                 ? " · L2S " + row.score.toFixed(2) : "";
             const date = document.createElement("small");
-            date.textContent = row.createdAt.toDate().toLocaleString() + " · SHA-256 " + row.sha256;
+            date.textContent = row.createdAt.toDate().toLocaleString();
             item.append(title, " · " + (labels[row.status] || "Pending") + score, date);
+            for (const [file, hash] of [["predictions.zip", row.sha256], ["reproduction.zip", row.reproductionSha256]]) {
+                if (!hash) continue;
+                const checksum = document.createElement("small");
+                checksum.textContent = file + " · SHA-256 " + hash;
+                item.append(checksum);
+            }
             if (row.message) {
                 const note = document.createElement("small");
                 note.textContent = row.message;
@@ -130,8 +137,8 @@ export function showEntries(uid, revision, active) {
                 freeze.className = "button secondary";
                 freeze.textContent = "Freeze this entry";
                 freeze.addEventListener("click", () => {
-                    if (!window.confirm("Freeze " + row.method + " (" + row.sha256.slice(0, 12)
-                        + "…)? This permanently locks your final entry and ends submissions for your team.")) return;
+                    if (!window.confirm("Freeze " + row.method + " (predictions " + row.sha256.slice(0, 12)
+                        + "…)? This permanently locks both files and ends submissions for your team.")) return;
                     perform(async () => {
                         status("Freezing your entry…");
                         await setDoc(frozenRef, { sha256: row.sha256, createdAt: serverTimestamp() });
@@ -158,10 +165,17 @@ export function showEntries(uid, revision, active) {
         if (form.hidden || !visible()) return;
         const inputs = new FormData(form);
         const driveId = fileId(inputs.get("drive").trim());
-        if (!driveId) return status("Enter the Google Drive file link or ID for models.zip.", "error");
+        if (!driveId) return status("Enter the Google Drive file link or ID for predictions.zip.", "error");
         const sha256 = inputs.get("sha256").trim().toLowerCase();
-        if (!/^[0-9a-f]{64}$/.test(sha256)) return status("Enter the complete SHA-256 from python -m rawdet7 package.", "error");
-        if (known.has(sha256)) return status("This archive already has a receipt. Check its status above.", "error");
+        if (!checksumPattern.test(sha256)) return status("Enter the complete SHA-256 for predictions.zip.", "error");
+        if (known.has(sha256)) return status("These predictions already have a receipt. Check their status above.", "error");
+        const reproductionDriveId = fileId(inputs.get("reproductionDriveId").trim());
+        if (!reproductionDriveId) return status("Enter the Google Drive file link or ID for reproduction.zip.", "error");
+        const reproductionSha256 = inputs.get("reproductionSha256").trim().toLowerCase();
+        if (!checksumPattern.test(reproductionSha256)) return status("Enter the complete SHA-256 for reproduction.zip.", "error");
+        if (driveId === reproductionDriveId || sha256 === reproductionSha256) {
+            return status("Use different Drive files and checksums for predictions.zip and reproduction.zip.", "error");
+        }
         const metadata = {
             method: inputs.get("methodName").trim(), training_data: inputs.get("training_data").trim(),
             pretrained: inputs.get("pretrained").trim(), compute: inputs.get("compute").trim()
@@ -170,25 +184,26 @@ export function showEntries(uid, revision, active) {
             return status("Complete each field using plain text.", "error");
         }
         perform(async () => {
-            status("Requesting evaluation…");
+            status("Submitting your entry…");
             const marker = { sha256, createdAt: serverTimestamp() };
             await runTransaction(db, async tx => {
                 const config = await tx.get(eventRef);
-                if (!modelIntakeOpen(config.data()) || config.data().organizerEmail !== organizer.textContent) {
-                    throw new Error("Model intake changed");
+                if (!submissionsOpen(config.data()) || config.data().organizerEmail !== organizer.textContent) {
+                    throw new Error("Submission settings changed");
                 }
                 const state = await tx.get(stateRef);
                 if (!visible()) throw new Error("Session ended");
                 const priorTimes = receiptTimes(state.data()).slice(-4);
                 tx.set(stateRef, { ...marker, priorTimes });
                 tx.set(doc(db, "submissions", uid + "_" + sha256), {
-                    uid, ...marker, driveId, ...metadata, revision, status: "inference"
+                    uid, ...marker, driveId, reproductionDriveId, reproductionSha256,
+                    ...metadata, revision, status: "queued"
                 });
             });
             if (!visible()) return;
             form.reset();
             await load();
-            if (visible()) status("Request received. Refresh your entries to check evaluation progress.", "success");
+            if (visible()) status("Entry received. Refresh your entries to check scoring progress.", "success");
         });
     }, { signal: listeners.signal });
     refresh.addEventListener("click", sync, { signal: listeners.signal });

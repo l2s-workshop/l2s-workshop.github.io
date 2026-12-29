@@ -100,7 +100,7 @@
 <p class="review">Non‑archival, 4 pages, single-blind review</p>
 <p>Enter the <a href="#challenge">RAWDet-7 Challenge</a> to compare object detectors on the same scenes at 4, 6 and 8 bits. Each team selects one scored entry for the final ranking.</p>
 <h4>How to submit</h4>
-<p><strong>On the <a href="team-registration.html?mode=login">team dashboard</a>,</strong> submit one model bundle for all three bit depths once submissions open. Allow time for evaluation, then freeze the entry you want us to rank. This choice is permanent.</p>
+<p><strong>On the <a href="team-registration.html?mode=login">team dashboard</a>,</strong> submit your predictions together with the code and model weights for all three bit depths. Allow time for scoring, then freeze the entry you want us to rank. This choice is permanent.</p>
 <p><strong>On OpenReview,</strong> submit a four-page Challenge Extended Abstract in the <a href="https://cvpr.thecvf.com/Conferences/2027/AuthorGuidelines">CVPR 2027 paper format</a>. Describe the method used for your frozen entry. List all authors. Include your <strong>team ID and registered team name</strong> in the abstract exactly as they appear on the dashboard.</p>
 <h4>What to report</h4>
 <ul>
@@ -113,7 +113,7 @@
 <p class="due"><strong>Challenge Extended Abstract and final entry deadline</strong> May 14, 2027</p>
 </article>
 </div>
-<p class="portal"><strong>Each track has its own OpenReview venue.</strong> <a href="team-registration.html">Challenge registration</a> is open. Model submissions will open after the organizers verify the evaluation system. The <a href="#dates">submission deadlines</a> are provisional and use Anywhere on Earth (UTC−12). For questions about paper submissions, contact <a href="mailto:lorena.stracke@uni-siegen.de">Lorena Stracke</a>.</p>
+<p class="portal"><strong>Each track has its own OpenReview venue.</strong> <a href="team-registration.html">Challenge registration</a> is open. Check the <a href="team-registration.html?mode=login">team dashboard</a> for challenge submission status. The <a href="#dates">submission deadlines</a> are provisional and use Anywhere on Earth (UTC−12). For questions about paper submissions, contact <a href="mailto:lorena.stracke@uni-siegen.de">Lorena Stracke</a>.</p>
 </section>
 <div class="water">
 <section class="wrap" id="challenge">
@@ -123,8 +123,8 @@
 <p class="lead">Can your detector find a bus at four bits?</p>
 <p>Detect <strong>cars, trucks, trams, people, bicycles, motorcycles and buses</strong> across cameras and lighting conditions. At 8 bits, each channel has 256 possible values. At 6 bits it has 64, and at 4 bits just 16.</p>
 <p>Each entry covers <strong>all three bit depths</strong>. We compare your results with a fixed sRGB reference on the same scenes. The 4-bit result carries the most weight in the <a href="#scoring">L2S score</a>.</p>
-<p>Start with log + gamma or design your own RAW quantizer. We will apply it to <strong>7,313 test scenes</strong> at each depth. Your detectors will see only the resulting low-bit images.</p>
-<p><strong>Team registration is open.</strong> <a href="team-registration.html">Register a team</a> or <a href="team-registration.html?mode=login">sign in</a> to manage your roster. Model submissions are paused while we verify the evaluation system.</p>
+<p>Start with log + gamma or design your own RAW quantizer. Run your detector on <strong>7,313 test scenes</strong> separately at each depth. We automatically score your predictions against private annotations.</p>
+<p><strong>Team registration is open.</strong> <a href="team-registration.html">Register a team</a> or <a href="team-registration.html?mode=login">sign in</a> to manage your roster and check submission availability.</p>
 <div class="downloads"><a class="dataset" href="https://huggingface.co/datasets/shashankskagnihotri/RawDet-7">Get RAWDet-7</a><a href="https://github.com/shashankskagnihotri/l2s-rawdet7">Starter kit</a><a href="https://openreview.net/forum?id=UHTJrsYieo">Dataset paper</a><a href="https://github.com/Mishalfatima/RawDet-7">Paper code</a></div>
 <div id="citation">
 <p>If your team uses RAWDet-7, please cite the <a href="https://openreview.net/forum?id=UHTJrsYieo">dataset paper</a> (Fatima et al., TMLR 2026) in your Challenge Extended Abstract and any related publications.</p>
@@ -173,9 +173,9 @@
 <li><strong>Use the test images for inference only.</strong> Train and tune on public training and validation data. Declare any additional data and pretrained weights. Do not look for matching scenes or annotations, memorize answers or tune on the test set.</li>
 <li><strong>Quantize before detection.</strong> Use the default log + gamma mapping or provide your own nondecreasing lookup tables. Each table maps one RAW sample to one integer code for a given input and output bit depth. The same mapping applies to every pixel, color and scene at those depths. Only the quantizer may use the original RAW values. A detector may process only its assigned low-bit RGB image.</li>
 <li><strong>Run each bit depth independently.</strong> Never pass test images, features, boxes, labels, confidence scores or other test information between depths. <strong>Cross-depth information transfer results in disqualification.</strong> Similar detections may trigger a review and a request to reproduce the runs. Similarity alone does not establish a violation.</li>
-<li><strong>Submit one model bundle per entry.</strong> Follow the <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/SUBMISSION.md">submission guide</a> to create <code>models.zip</code> with exactly <code>4.onnx</code>, <code>6.onnx</code>, <code>8.onnx</code>, <code>quantizer.json</code> and <code>metadata.json</code>. A registered team member must own the file on Google Drive. Keep access restricted and share only the ZIP with the organizer as a viewer.</li>
-<li><strong>Limit submissions to five per team in any rolling 30 days.</strong> Each receipt counts, including rejected files. Drafts and repeat attempts with the same ZIP checksum do not use another slot. Wait until your current entry is scored or rejected before submitting again or freezing an entry.</li>
-<li><strong>Keep each submission reproducible.</strong> Save the exact inference code, preprocessing and postprocessing, configurations and model checkpoints used at each depth. Keep the training code and logs, dataset and weight versions, software environment, random seeds and commands needed to reproduce the results. Retain the submitted ZIP and its checksum. Provide these materials privately to the organizers on request.</li>
+<li><strong>Submit two ZIP files as one entry.</strong> Follow the <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/SUBMISSION.md">submission guide</a> to create <code>predictions.zip</code> and <code>reproduction.zip</code>. Include every image ID at all three depths, even when there are no detections. A registered team member must own each file on Google Drive. Keep access restricted and share the files only with the organizer as a viewer.</li>
+<li><strong>Limit submissions to five per team in any rolling 30 days.</strong> Each receipt counts, including rejected files. Drafts and repeat attempts with the same <code>predictions.zip</code> checksum do not use another slot. Wait until your current entry is scored or rejected before submitting again or freezing an entry.</li>
+<li><strong>Keep each submission reproducible.</strong> Include the exact source code, preprocessing and postprocessing, quantizer settings, configurations and model weights for each depth in <code>reproduction.zip</code>. Specify the software environment, random seeds and commands needed to rerun inference. Keep both ZIPs and their checksums, training code and logs, dataset and weight versions for review. Organizers may reproduce any submission.</li>
 <li><strong>Freeze one scored entry</strong> on the <a href="team-registration.html?mode=login">team dashboard</a>. This permanently ends submissions. The development leaderboard shows your best score. Final ranking uses the frozen entry after reproducibility checks. Submit a four-page <a href="#abstracts">Challenge Extended Abstract</a> on OpenReview in the <a href="https://cvpr.thecvf.com/Conferences/2027/AuthorGuidelines">CVPR 2027 paper format</a>. Include your team ID and registered team name in the abstract. Complete both steps by the <a href="#dates">challenge deadline</a>.</li>
 </ol>
 </details>
@@ -209,19 +209,20 @@
 <li><div><h4>Train and validate locally</h4>
 <p>Train on <strong>24,864 RAW and sRGB pairs</strong> and compare models on <strong>7,688 labeled validation pairs</strong>. Hugging Face calls this public validation split <code>test</code>. The extracted files call it <code>val</code>. The private evaluation uses separate scenes.</p>
 <p>The <a href="https://github.com/shashankskagnihotri/l2s-rawdet7">starter kit</a> uses log + gamma by default. You can learn or design a different scalar mapping on public data, then export its thresholds. The kit uses the original sensor bit depth to select the right table for each image.</p>
-<p>For local inference, the restricted test download provides lossless RAW mosaics with their native bit depth. Optional 4-, 6- and 8-bit RGB PNGs show the default quantizer’s output. Use those PNGs directly for the baseline. For a custom quantizer, start from the RAW mosaics.</p></div></li>
-<li><div><h4>Prepare your model bundle</h4>
-<p>Export one ONNX detector per depth. Follow the <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/SUBMISSION.md">submission guide</a> to package all three models, your quantizer and method details in <code>models.zip</code>. The size limit is 3 GiB both before and after compression.</p>
-<p>When submissions open, enter the restricted Google Drive file link and SHA-256 checksum on the <a href="team-registration.html?mode=login">team dashboard</a>. Copy the method, training data, pretrained weights and computing resources exactly from <code>metadata.json</code>.</p>
-<p>Each team can make <strong>up to five submissions in any rolling 30-day period</strong>. Each submission counts for 30 days from receipt, even if the file is later rejected. Drafts and duplicate attempts do not count.</p></div></li>
+<p>The restricted test download provides lossless RAW mosaics with their native bit depth. Optional 4-, 6- and 8-bit RGB PNGs show the default quantizer’s output. Use those PNGs directly for the baseline. For a custom quantizer, start from the RAW mosaics.</p></div></li>
+<li><div><h4>Submit predictions and code</h4>
+<p>Run inference at each depth and use <code>submit.py</code> in the <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/SUBMISSION.md">starter kit</a> to create <code>predictions.zip</code> (up to 3 GiB) for scoring and <code>reproduction.zip</code> for later checks. Leave out test images and credentials.</p>
+<p>On the <a href="team-registration.html?mode=login">team dashboard</a>, enter each file’s restricted Google Drive link and its SHA-256 checksum. Describe your method, training data, pretrained weights and computing resources. Keep both files unchanged and accessible through the final checks.</p>
+<p>Each team can make <strong>up to five submissions in any rolling 30-day period</strong>. Each pair counts once, even if we reject the entry. Drafts and duplicate attempts do not count.</p></div></li>
 <li><div><h4>Choose your final entry</h4>
 <p>Wait until the current entry is scored or rejected before submitting again or making your final choice. The development leaderboard shows your best score. To select your entry for the final ranking, choose <strong>Freeze this entry</strong> on the dashboard. This permanently ends submissions for your team.</p>
 <p>Submit a four-page <a href="#abstracts">Challenge Extended Abstract</a> on OpenReview in the <a href="https://cvpr.thecvf.com/Conferences/2027/AuthorGuidelines">CVPR 2027 paper format</a>. Include your team ID and registered team name in the abstract. Complete both steps by the <a href="#dates">challenge deadline</a>.</p></div></li>
 </ol>
 <h3>Evaluation and results</h3>
 <details><summary>What happens during evaluation?</summary>
-<p>We will apply your lookup tables to the original RAW samples at 4, 6 and 8 bits. Each 2 × 2 sensor block becomes one RGB pixel. We average the two quantized green samples and round down. The detector receives RGB values divided by 15, 63 or 255, respectively.</p>
-<p>We will run each detector separately over all 7,313 scenes and score its detections against private annotations. Only results from these organizer runs count. Select <strong>Refresh entries</strong> on your dashboard to check progress and your remaining submission allowance.</p>
+<p>The starter kit converts each 2 × 2 RAW sensor block to one RGB pixel. It averages the two quantized green samples and rounds down. Use this RGB grid for box coordinates. Run detection independently at each depth using only that depth’s RGB codes.</p>
+<p>We check for new entries every five minutes. The automatic scorer evaluates <code>predictions.zip</code> against private annotations for all 7,313 scenes at each depth. We email the results to the primary contact. Select <strong>Refresh entries</strong> on your dashboard to check progress and your remaining submission allowance.</p>
+<p>We keep a private copy of both files for each entry. Organizers can use the matching code and weights in <code>reproduction.zip</code> to rerun any submission and check the reported results.</p>
 <p>We publish your team ID, team name, method, training data and pretrained weights alongside the results. Member names, email addresses and affiliations remain private. We check the source code and training records of leading teams to verify reproducibility before announcing winners.</p></details>
 <details id="history"><summary>Explore past RAWDet-7 results</summary>
 <p>These results come from public validation data. The sources are the original <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/tree/main/rawdet7/results">plotting data</a> and <a href="https://openreview.net/forum?id=UHTJrsYieo">Tables 2 and 4</a>. The published log + gamma experiments learned the exponent. The <a href="https://github.com/shashankskagnihotri/l2s-rawdet7/blob/main/BENCHMARKS.md">default quantizer</a> uses a fixed exponent of approximately 0.9436816 at every depth, calibrated only on public training data.</p>
@@ -232,7 +233,7 @@
 <noscript>Enable JavaScript for filters or use the source links above.</noscript>
 </details>
 </div>
-<p class="status">Questions about the challenge or model bundles? Contact <a href="mailto:shashank.agnihotri@uni-mannheim.de">Shashank Agnihotri</a>. <a href="team-registration.html?mode=login">Sign in to your dashboard</a>.</p>
+<p class="status">Questions about the challenge or submissions? Contact <a href="mailto:shashank.agnihotri@uni-mannheim.de">Shashank Agnihotri</a>. <a href="team-registration.html?mode=login">Sign in to your dashboard</a>.</p>
 </section>
 </div>
 <section class="wrap" id="program">
@@ -256,7 +257,6 @@
 </dl></div>
 <div><h3>RAWDet-7 Challenge</h3><dl class="dates">
 <dt>Open now</dt><dd><a href="team-registration.html">Team registration</a>. See the <a href="#rules">Rules of the Challenge</a> and the <a href="#leaderboard">development leaderboard</a>.</dd>
-<dt>To be announced</dt><dd>Model submissions open after evaluation checks.</dd>
 <dt>May 14</dt><dd>Challenge Extended Abstract deadline and final entry freeze</dd>
 <dt>May 21</dt><dd>Decisions and provisional results</dd>
 <dt>May 28</dt><dd>Reproducibility checks complete</dd>
