@@ -12,11 +12,11 @@
 <link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script defer src="edition.js"></script>
-<link rel="stylesheet" href="team.css?paired=1">
+<link rel="stylesheet" href="team.css?paired=2">
 <script defer src="assets/entry-help.js?paired=1"></script>
 <style>:focus-visible{outline:3px solid #b5391e;outline-offset:4px}</style>
 <script defer src="assets/firebase-config.js"></script>
-<script defer src="assets/team-registration-fallback.js?paired=1"></script>
+<script defer src="assets/team-registration-fallback.js?paired=2"></script>
 </head>
 <body id="top" class="registration-page">
 <a class="skip" href="#main">Skip navigation</a>
@@ -346,7 +346,7 @@
                     </section>
                     <section class="account-card" aria-labelledby="dashboard-privacy-heading">
                         <h3 id="dashboard-privacy-heading">Team privacy</h3>
-                        <p>The public leaderboard shows your team name, ID, scores, method, training data and pretrained weights. Your roster, affiliations and contact details stay private.</p>
+                        <p>The public leaderboard shows your team name, ID, scores, method, training data and pretrained weights. Your roster, affiliations, contact details and comments stay private.</p>
                     </section>
                 </div>
 
@@ -373,7 +373,7 @@
                         <h3 id="submission-session-heading">RAWDet-7 entries</h3>
                         <button class="text-button" type="button" id="refresh-entries">Refresh entries</button>
                     </div>
-                    <p>Run inference at 4, 6 and 8 bits separately. Each detector may see only its assigned low-bit images. <strong>Cross-depth information transfer results in disqualification.</strong> Read the <a href="./#rules" target="_blank" rel="noopener">Rules of the Challenge<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
+                    <p>Run inference independently at 4, 6 and 8 bits. Each detector may see only its assigned low-bit images. Passing test information between runs is prohibited.</p>
                     <p id="entry-policy" role="status">Loading your entries…</p>
                     <p id="entry-quota" class="field-help"></p>
                     <p id="entry-status" class="form-status" role="status"></p>
@@ -456,7 +456,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <p>Your team ID, team name, scores, method, training data and pretrained weights are public. Keep personal details out of these fields. Only the organizers see your computing resources.</p>
+                            <p>Your team ID, team name, scores, method, training data and pretrained weights are public. Keep personal details out of these fields. Only your team and the organizers can see your computing resources and private comment.</p>
                         </div>
                         <div class="form-grid two-fields">
                             <div class="entry-field">
@@ -511,6 +511,19 @@
                                 <p id="entry-compute-hint" class="field-help">Describe the hardware and time used for training and inference.</p>
                                 <input id="entry-compute" name="compute" aria-describedby="entry-compute-hint" required maxlength="400">
                             </div>
+                        </div>
+                        <div class="entry-field">
+                            <div class="entry-heading">
+                                <label for="entry-review-comment">Private comment for organizers (optional)</label>
+                                <div class="entry-help">
+                                    <div id="entry-review-comment-help" role="tooltip" hidden>
+                                        <p>Add any context the organizers should consider when reviewing this entry. Do not include personal details, credentials or private links.</p>
+                                        <p class="help-example"><strong>Example</strong>Additional details for this entry are in section 2 of REPRODUCE.md.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <p id="entry-review-comment-hint" class="field-help">Only your team and the organizers can see this comment. You can enter up to 1,000 characters.</p>
+                            <textarea id="entry-review-comment" name="reviewComment" rows="4" maxlength="1000" aria-describedby="entry-review-comment-hint"></textarea>
                         </div>
                         <p class="intro-text">We check for new entries every five minutes and email the results to the primary contact. Select <strong>Refresh entries</strong> to check progress.</p>
                         <div class="form-actions">

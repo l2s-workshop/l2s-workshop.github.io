@@ -125,6 +125,12 @@ export function showEntries(uid, revision, active) {
                 checksum.textContent = file + " · SHA-256 " + hash;
                 item.append(checksum);
             }
+            if (row.reviewComment) {
+                const comment = document.createElement("small");
+                comment.className = "entry-review-comment";
+                comment.textContent = "Private comment for organizers\n" + row.reviewComment;
+                item.append(comment);
+            }
             if (row.message) {
                 const note = document.createElement("small");
                 note.textContent = row.message;
@@ -183,6 +189,11 @@ export function showEntries(uid, revision, active) {
         if (Object.values(metadata).some(value => !value || /[\u0000-\u001f\u007f-\u009f]/.test(value))) {
             return status("Complete each field using plain text.", "error");
         }
+        const comment = (inputs.get("reviewComment") || "").replace(/\r\n?/g, "\n");
+        if (comment.length > 1000 || /[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/.test(comment)) {
+            return status("Use up to 1,000 characters of plain text for the private comment. Line breaks are allowed.", "error");
+        }
+        const reviewComment = comment.trim();
         perform(async () => {
             status("Submitting your entry…");
             const marker = { sha256, createdAt: serverTimestamp() };
@@ -197,13 +208,15 @@ export function showEntries(uid, revision, active) {
                 tx.set(stateRef, { ...marker, priorTimes });
                 tx.set(doc(db, "submissions", uid + "_" + sha256), {
                     uid, ...marker, driveId, reproductionDriveId, reproductionSha256,
-                    ...metadata, revision, status: "queued"
+                    ...metadata, ...(reviewComment ? { reviewComment } : {}),
+                    revision, status: "queued"
                 });
             });
             if (!visible()) return;
-            form.reset();
             await load();
-            if (visible()) status("Entry received. Refresh your entries to check scoring progress.", "success");
+            if (!visible()) return;
+            form.reset();
+            status("Entry received. Refresh your entries to check scoring progress.", "success");
         });
     }, { signal: listeners.signal });
     refresh.addEventListener("click", sync, { signal: listeners.signal });
